@@ -33,6 +33,15 @@ function mon(n) {
   return `<span class="mon"><img loading="lazy" alt="" data-id="${id}" src="https://play.pokemonshowdown.com/sprites/${SPRITE_DIRS[0]}/${id}.png" onerror="spriteFallback(this)">${n}</span>`;
 }
 const mons = list => `<span class="mons">${list.map(mon).join("")}</span>`;
+function icon(n) {
+  const src = LOCAL_SPRITES[n] || `https://play.pokemonshowdown.com/sprites/${SPRITE_DIRS[0]}/${spriteId(n)}.png`;
+  return `<span class="mon ico" title="${n}"><img loading="lazy" alt="${n}" data-id="${spriteId(n)}" src="${src}"${LOCAL_SPRITES[n] ? "" : ' onerror="spriteFallback(this)"'}></span>`;
+}
+const icons = list => `<span class="mons">${list.map(icon).join("")}</span>`;
+function showDetail(on) {
+  $("#detail-card").hidden = !on;
+  $(".layout").classList.toggle("with-detail", on);
+}
 
 async function getJSON(url) { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(url); return r.json(); }
 
@@ -50,6 +59,7 @@ function setupTheme() {
 
 async function init() {
   setupTheme();
+  $("#close-detail").onclick = () => { state.selected = null; state.open = null; render(); };
   [index, ladder] = await Promise.all([getJSON("data/index.json"), getJSON("data/ladder.json").catch(() => ({}))]);
   $("#updated").textContent = "actualizado " + index.updated;
   const p = new URLSearchParams(location.hash.slice(1));
@@ -133,7 +143,7 @@ function render() {
     const cells = cols.map(c => {
       switch (c.key) {
         case "rank": return `<td class="n">${r.rank}</td>`;
-        case "core": return `<td>${state.view === "pokemon" && state.scope === "torneos" ? '<span class="caret">▸</span>' : ""}${mons(r.core)}</td>`;
+        case "core": return `<td>${state.view === "pokemon" && state.scope === "torneos" ? '<span class="caret">▸</span>' : ""}${r.core.length > 1 ? icons(r.core) : mons(r.core)}</td>`;
         case "teams": return `<td class="n">${fmt(r.teams)}</td>`;
         case "usage": return `<td class="n">${pct(r.usage)}<span class="bar"><i style="width:${100 * r.usage / maxUsage}%"></i></span></td>`;
         case "games": return `<td class="n">${fmt(r.games)}</td>`;
@@ -142,7 +152,7 @@ function render() {
         case "trend": return `<td>${spark(r.weekly)}</td>`;
         case "delta": return `<td class="n delta ${r.delta > 0 ? "up" : r.delta < 0 ? "down" : ""}">${r.delta == null ? "–" : (r.delta > 0 ? "▲ +" : r.delta < 0 ? "▼ " : "") + r.delta.toLocaleString("es-ES", { maximumFractionDigits: 2 })}</td>`;
         case "sd": return `<td class="n">${r.sd == null ? "–" : r.sd.toLocaleString("es-ES", { maximumFractionDigits: 2 })}</td>`;
-        case "teammates": return `<td>${mons((r.teammates || []).slice(0, 5).map(t => t[0]))}</td>`;
+        case "teammates": return `<td>${icons((r.teammates || []).slice(0, 5).map(t => t[0]))}</td>`;
       }
     }).join("");
     const open = state.open === k && state.view === "pokemon" && state.scope === "torneos";
@@ -158,9 +168,7 @@ function render() {
     select(k, rows.find(r => r.core.join(" + ") === k));
   });
   renderEvents();
-  if (!state.selected) $("#detail").innerHTML = state.scope === "ladder"
-    ? `<p class="hint">El ladder solo da uso y compañeros. El % de victoria y los matchups salen de los torneos.</p>`
-    : `<p class="hint">Pulsa una fila para ver contra qué gana y contra qué pierde.</p>`;
+  showDetail(!!state.selected);
 }
 
 function spark(series) {
@@ -225,6 +233,8 @@ async function select(k, row) {
     render(); return;
   }
   state.selected = k;
+  showDetail(true);
+  if (innerWidth <= 1100) $("#detail-card").scrollIntoView({ behavior: "smooth", block: "start" });
   document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.k === k));
   const url = `data/${slug(state.reg)}/m/${shardOf(k, summary.shards || 256)}.json`;
   $("#detail").innerHTML = `<p class="hint">Cargando…</p>`;
