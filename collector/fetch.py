@@ -237,6 +237,76 @@ def fetch_pokestats():
                   "url": f"https://pokestats.top/championships/{eid}/standings", "teams": teams, "matches": []})
 
 
+# ---------------- circuit.victoryroad.pro (VR Challenges con rondas) ----------------
+VRC = "https://circuit.victoryroad.pro"
+MONTHS_EN = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August",
+                                         "September", "October", "November", "December"], 1)}
+
+
+def fetch_vrcircuit():
+    home = get(VRC + "/").text
+    slugs = sorted(set(re.findall(r'href="/tournament/([a-z0-9-]+)"', home)))
+    print(f"circuito VR: {len(slugs)} torneos en la portada")
+    ps_cache = {}
+    for slug in slugs:
+        if have("vrcircuit", slug):
+            continue
+        html = get(f"{VRC}/tournament/{slug}").text
+        m = re.search(r'<script id="partidas-json" type="application/json">(.*?)</script>', html, re.S)
+        reg = re.search(r"Regulation Set (M-[A-Z])", html)
+        fecha = re.search(r'class="tp-fecha">(\d+) (\w+)', html)
+        if not (m and reg and fecha):
+            print(f"  {slug}: sin datos de rondas todavía")
+            continue
+        month = MONTHS_EN[fecha.group(2)]
+        year = 2026 if month >= 9 else 2027                 # temporada sep 2026 - ago 2027
+        date = f"{year}-{month:02d}-{int(fecha.group(1)):02d}"
+        if date < START:
+            continue
+        data = json.loads(m.group(1))
+        J, H = data["j"], data["h"]
+        if len(J) < MIN_PLAYERS:
+            continue
+        name = re.search(r"<h1>([^<]+)</h1>", html).group(1).strip()
+        print(f"vrcircuit {slug} {name} {date} {len(J)}")
+        # pokestats tiene los sets completos (movimientos) del mismo torneo: se cruzan por nombre de jugador
+        sets = {}
+        try:
+            if reg.group(1) not in ps_cache:
+                ps_cache[reg.group(1)] = get(PS + "reg/" + requests.utils.quote(f"Champions Reg.{reg.group(1)}")).json()["data"]
+            same = [e for e in ps_cache[reg.group(1)] if e["start_date"] == date and abs(e["players"] - len(J)) <= 3]
+            if same:
+                for p in get(PS + f"{same[0]['id']}/standings").json()["data"]:
+                    sets[p["player"].strip().lower()] = {species_name(x["pokemon"]): x for x in p.get("pokemons") or []}
+        except Exception as e:
+            print(f"  sin sets de pokestats: {e!r}", file=sys.stderr)
+        teams = {}
+        for i, pl in enumerate(J):
+            nm, place, rec, team = pl[0], pl[3], pl[4], pl[5] or []
+            w, l = (list(map(int, re.findall(r"\d+", rec or ""))) + [0, 0])[:2]
+            full = sets.get(nm.strip().lower(), {})
+            mons = []
+            for mon in team:
+                sp = species_name(mon[1])
+                x = full.get(sp, {})
+                mons.append({"species": sp, "item": mon[3] or x.get("item"), "ability": x.get("ability"),
+                             "moves": x.get("moves") or []})
+            teams[str(i)] = {"name": nm, "country": pl[2], "record": [w, l, 0], "placing": place, "mons": mons}
+        matches, seen = [], set()
+        for i, rounds in enumerate(H):
+            for rd in rounds or []:
+                rnd, opp, res = rd[0], rd[1], rd[2]
+                if res not in ("V", "D", "E") or opp is None or opp < 0:
+                    continue
+                k = (str(rnd), frozenset((i, opp)))
+                if k in seen:
+                    continue
+                seen.add(k)
+                matches.append([str(i), str(opp), {"V": 1, "D": 0}.get(res, 0.5)])
+        save({"source": "vrcircuit", "id": slug, "name": name, "date": date, "players": len(J),
+              "regulation": reg.group(1), "url": f"{VRC}/tournament/{slug}", "teams": teams, "matches": matches})
+
+
 # ---------------- Smogon (ladder, mensual) ----------------
 def fetch_smogon():
     idx = get("https://www.smogon.com/stats/").text
@@ -265,7 +335,7 @@ def fetch_smogon():
 
 if __name__ == "__main__":
     load_regs()
-    for name, fn in [("pokedata", fetch_pokedata), ("limitless", fetch_limitless),
+    for name, fn in [("pokedata", fetch_pokedata), ("limitless", fetch_limitless), ("vrcircuit", fetch_vrcircuit),
                      ("pokestats", fetch_pokestats), ("smogon", fetch_smogon)]:
         try:
             fn()

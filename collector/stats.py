@@ -58,7 +58,7 @@ def key(core):
 
 def load_events():
     evs = []
-    for src in ("pokedata", "limitless", "pokestats"):
+    for src in ("pokedata", "limitless", "vrcircuit", "pokestats"):
         for p in sorted((RAW / src).glob("*.json")):
             ev = json.loads(p.read_text())
             if src == "limitless":                  # reclasifica por el nombre (Limitless aún no tiene código M-D)
@@ -67,6 +67,10 @@ def load_events():
                 for m in t["mons"]:
                     m["species"] = species_name(m["species"])
                 t["mons"] = [m for m in t["mons"] if is_valid(m["species"])]
+            # un VR Challenge que ya está en el circuito (con rondas) no se cuenta otra vez desde pokestats
+            if src == "pokestats" and any(x["source"] == "vrcircuit" and x["date"] == ev["date"]
+                                          and abs(x["players"] - (ev["players"] or 0)) <= 3 for x in evs):
+                continue
             evs.append(ev)
     return evs
 
