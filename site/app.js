@@ -1,6 +1,6 @@
 "use strict";
 const $ = s => document.querySelector(s);
-const state = { scope: "torneos", view: "pokemon", reg: null, q: "", sort: { key: "teams", asc: false }, shown: 100, selected: null };
+const state = { scope: "torneos", view: "pokemon", reg: null, q: "", sort: { key: "teams", asc: false }, shown: 100, selected: null, src: "" };
 let index, ladder, summary, shardCache = {};
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -110,6 +110,18 @@ function setupMobile() {
     else if (c && scrollY < 10) document.body.classList.remove("compact");
   }, { passive: true });
 }
+// fuentes con datos para la regulación actual (las da index.json)
+const sources = () => ((index.regulations || []).find(r => r.regulation === state.reg) || {}).sources || [];
+const dataDir = () => `data/${slug(state.reg)}/` + (state.src ? `src-${state.src}/` : "");
+function setSrc(id) { if (id === state.src) return; state.src = id; state.selected = null; state.open = null; load(true); }
+function paintSrc() {
+  const opts = [["", "Todas"], ...sources().map(x => [x.id, x.label])];
+  const html = opts.map(([id, l]) => `<button data-src="${id}" class="${state.src === id ? "on" : ""}">${l}</button>`).join("");
+  $("#src").innerHTML = html; $("#srcopts").innerHTML = html;
+  $("#src").hidden = state.scope === "ladder" || opts.length < 2;
+  $("#srcbox").hidden = $("#src").hidden;
+  document.querySelectorAll("#src button, #srcopts button").forEach(b => b.onclick = () => { setSrc(b.dataset.src); closeSheets(); });
+}
 function paintSort() {
   const opts = state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : SORTS;
   $("#sortopts").innerHTML = opts.map(([k, a, l], i) =>
@@ -144,6 +156,7 @@ async function init() {
   state.scope = p.get("s") || "torneos";
   state.view = p.get("v") || "pokemon";
   state.reg = p.get("r");
+  state.src = p.get("f") || "";
   document.querySelectorAll("#scope button").forEach(b => b.onclick = () => { state.scope = b.dataset.scope; state.reg = null; state.view = "pokemon"; load(); });
   document.querySelectorAll("#view button").forEach(b => b.onclick = () => { if (b.disabled) return; state.view = b.dataset.view; state.shown = 100; state.selected = null; state.sort = { key: "teams", asc: false }; render(); });
   $("#q").oninput = e => { $("#q2").value = e.target.value; state.q = e.target.value.trim().toLowerCase(); state.shown = 100; render(); };
@@ -156,13 +169,14 @@ async function init() {
 
 function regsForScope() { return ["M-D"]; }
 
-async function load() {
+async function load(keepView) {
   const regs = regsForScope();
   if (!state.reg || !regs.includes(state.reg)) state.reg = regs.includes(index.default) ? index.default : regs[0];
   document.querySelectorAll("#scope button").forEach(b => b.classList.toggle("on", b.dataset.scope === state.scope));
   state.selected = null; state.shown = 100;
   if (state.scope === "torneos") {
-    summary = await getJSON(`data/${slug(state.reg)}/summary.json`);
+    if (state.src && !sources().some(x => x.id === state.src)) state.src = "";
+    summary = await getJSON(dataDir() + "summary.json");
   } else {
     state.view = "pokemon";
   }
@@ -193,7 +207,8 @@ function render() {
     b.disabled = state.scope === "ladder" && b.dataset.view !== "pokemon";
     b.style.opacity = b.disabled ? .35 : 1;
   });
-  location.hash = new URLSearchParams({ s: state.scope, r: state.reg, v: state.view }).toString();
+  location.hash = new URLSearchParams({ s: state.scope, r: state.reg, v: state.view, ...(state.src ? { f: state.src } : {}) }).toString();
+  paintSrc();
   renderKpis();
   const cols = columns();
   let rows = rowsForView().map(r => ({ ...r, games: (r.w || 0) + (r.l || 0) + (r.t || 0) }));
@@ -243,7 +258,8 @@ function render() {
     select(k, rows.find(r => r.core.join(" + ") === k));
   });
   const lab = (state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : SORTS).find(([k, a]) => k === state.sort.key && a === !!state.sort.asc);
-  $("#sortlbl").textContent = (lab ? lab[2] : "Ordenar") + (state.q ? ` · "${state.q}"` : "");
+  const srcLab = state.scope !== "ladder" && state.src ? (sources().find(x => x.id === state.src) || {}).label : "";
+  $("#sortlbl").textContent = (lab ? lab[2] : "Ordenar") + (srcLab ? ` · ${srcLab}` : "") + (state.q ? ` · "${state.q}"` : "");
   document.querySelectorAll("#bottombar button").forEach(b => b.classList.toggle("on", state.scope === "ladder" ? b.dataset.v === "ladder" : b.dataset.v === state.view));
   $("#tbl tbody").innerHTML = body || `<tr><td colspan="${cols.length}" class="hint">Sin resultados.</td></tr>`;
   $("#more").hidden = rows.length <= state.shown;
@@ -337,7 +353,7 @@ async function select(k, row) {
   state.selected = k;
   if (isMobile()) { document.querySelectorAll(".mcard").forEach(c => c.classList.toggle("sel", c.dataset.k === k)); openSheet("#detail-card"); }
   document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.k === k));
-  const url = `data/${slug(state.reg)}/m/${shardOf(k, summary.shards || 256)}.json`;
+  const url = `${dataDir()}m/${shardOf(k, summary.shards || 256)}.json`;
   $("#detail").innerHTML = `<p class="hint">Cargando…</p>`;
   try { shardCache[url] = shardCache[url] || await getJSON(url); } catch { shardCache[url] = {}; }
   const m = shardCache[url][k];

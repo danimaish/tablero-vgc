@@ -9,6 +9,7 @@ import collections
 import datetime as dt
 import itertools
 import json
+import shutil
 import pathlib
 import re
 
@@ -91,8 +92,16 @@ def new_row():
             "moves": collections.Counter(), "abilities": collections.Counter()}
 
 
-def build(reg, events):
-    evs = [e for e in events if e.get("regulation") == reg]
+# grupos del filtro por fuente de la web
+SOURCE_GROUPS = {"limitless": ("Limitless", {"limitless"}), "vr": ("Victory Road", {"vrcircuit", "pokestats"}),
+                 "rk9": ("RK9 (regionales)", {"pokedata"})}
+
+
+def build(reg, events, group=None):
+    evs = [e for e in events if e.get("regulation") == reg
+           and (group is None or e["source"] in SOURCE_GROUPS[group][1])]
+    if not evs:
+        return None
     rows = {n: collections.defaultdict(new_row) for n in (1, 2, 3, 4)}
     n_teams = 0
     week_teams = collections.Counter()
@@ -199,7 +208,7 @@ def build(reg, events):
         out.sort(key=lambda x: -x["teams"])
         return out
 
-    d = OUT / slug(reg)
+    d = OUT / slug(reg) / (f"src-{group}" if group else "")
     (d / "m").mkdir(parents=True, exist_ok=True)
     for old in (d / "m").glob("*.json"):
         old.unlink()
@@ -225,10 +234,23 @@ def build(reg, events):
         shards[shard_of(ck)][ck] = out
     for sh, content in shards.items():
         (d / "m" / f"{sh}.json").write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")))
-    print(f"{reg}: {len(evs)} eventos, {n_teams} equipos, {n_matches} partidas, "
+    print(f"{reg} [{group or 'todas'}]: {len(evs)} eventos, {n_teams} equipos, {n_matches} partidas, "
           f"{len(summary['pokemon'])} Pokémon, {len(summary['pairs'])} parejas, {len(summary['trios'])} tríos, "
           f"{len(summary['quads'])} cuartetos")
     return {"regulation": reg, "slug": slug(reg), "events": len(evs), "teams": n_teams, "matches": n_matches}
+
+
+def build_all(reg, events):
+    info = build(reg, events)
+    srcs = []
+    for g, (label, _) in SOURCE_GROUPS.items():
+        r = build(reg, events, g)
+        if r:
+            srcs.append({"id": g, "label": label, "events": r["events"], "teams": r["teams"], "matches": r["matches"]})
+        else:
+            shutil.rmtree(OUT / slug(reg) / f"src-{g}", ignore_errors=True)
+    info["sources"] = srcs
+    return info
 
 
 def ladder():
@@ -253,7 +275,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     events = load_events()
     regs = ["M-D"]          # Daniel solo quiere ver M-D (los datos de otras regulaciones se guardan igualmente)
-    index = [build(r, events) for r in regs]
+    index = [build_all(r, events) for r in regs]
     ladder()
     (OUT / "index.json").write_text(json.dumps({"default": "M-D", "regulations": index,
                                                  "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")},

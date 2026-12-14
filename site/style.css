@@ -94,7 +94,7 @@ table.wk td,table.wk th{padding:4px 6px}
 #tip{position:fixed;z-index:50;transform:translateX(-50%);background:var(--accent,#b1231a);color:#fff;font-size:13px;font-weight:600;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap}
 
 /* ---------- móvil ---------- */
-.cards,.sortbtn,.bottombar,#sortsheet,#backdrop,.grab{display:none}
+.cards,#srcbox,.sortbtn,.bottombar,#sortsheet,#backdrop,.grab{display:none}
 @media (max-width:760px){
   body{font-size:15px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   header{position:fixed;top:0;left:0;right:0;z-index:20;padding:12px 14px;align-items:center;flex-wrap:nowrap;transition:padding .2s}
@@ -162,8 +162,13 @@ table.wk td,table.wk th{padding:4px 6px}
   .events{margin-top:12px}
   footer{padding:12px 14px 20px}
   #tip{display:none}
+  #src{display:none!important}
+  #srcbox{display:block}
+  .sortopts.row{flex-direction:row;flex-wrap:wrap}
+  .sortopts.row button{flex:1;text-align:center}
   .detail table{font-size:13px}
   .detail th{white-space:normal;font-size:11px}
   .detail td,.detail th{padding:6px 4px}
   .detail .mon img{width:32px;height:32px}
 }
+#src::before{content:'Fuente';align-self:center;padding:0 6px 0 8px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
