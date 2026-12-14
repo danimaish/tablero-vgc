@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero VGC · Camino al EUIC</title>
+<script>
+  // tema: lo guardado, o el del sistema
+  (function(){var t=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;})();
+</script>
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -18,10 +22,13 @@
     <p class="sub">Camino al EUIC de Londres · Regulación M-D · <span id="updated"></span></p>
     </div>
   </div>
-  <nav class="tabs" id="scope">
-    <button data-scope="torneos" class="on">Torneos</button>
-    <button data-scope="ladder">Ladder</button>
-  </nav>
+  <div class="head-right">
+    <nav class="tabs" id="scope">
+      <button data-scope="torneos" class="on">Torneos</button>
+      <button data-scope="ladder">Ladder</button>
+    </nav>
+    <button class="theme-toggle" id="theme" title="Cambiar entre modo claro y oscuro"></button>
+  </div>
 </header>
 
 <main>

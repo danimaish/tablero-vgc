@@ -33,7 +33,20 @@ const mons = list => `<span class="mons">${list.map(mon).join("")}</span>`;
 
 async function getJSON(url) { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(url); return r.json(); }
 
+function setupTheme() {
+  const btn = $("#theme");
+  const paint = () => btn.textContent = document.documentElement.dataset.theme === "dark" ? "☀ Modo claro" : "☾ Modo oscuro";
+  btn.onclick = () => {
+    const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem("tema", t);
+    paint();
+  };
+  paint();
+}
+
 async function init() {
+  setupTheme();
   [index, ladder] = await Promise.all([getJSON("data/index.json"), getJSON("data/ladder.json").catch(() => ({}))]);
   $("#updated").textContent = "actualizado " + index.updated;
   const p = new URLSearchParams(location.hash.slice(1));
@@ -119,7 +132,7 @@ function render() {
         case "usage": return `<td class="n">${pct(r.usage)}<span class="bar"><i style="width:${100 * r.usage / maxUsage}%"></i></span></td>`;
         case "games": return `<td class="n">${fmt(r.games)}</td>`;
         case "winrate": return `<td class="n wr ${wrClass(r.winrate)}">${pct(r.winrate)}</td>`;
-        case "items": return `<td>${(r.items || []).slice(0, 3).map(i => i[0]).join(", ")}</td>`;
+        case "items": return `<td class="items">${(r.items || []).slice(0, 3).map(i => i[0]).join(", ")}</td>`;
         case "teammates": return `<td>${mons((r.teammates || []).slice(0, 5).map(t => t[0]))}</td>`;
       }
     }).join("");
