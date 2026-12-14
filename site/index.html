@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero VGC · Camino al EUIC</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Tablero VGC</h1>
+    <p class="sub">Camino al EUIC de Londres · <span id="updated"></span></p>
+  </div>
+  <nav class="tabs" id="scope">
+    <button data-scope="torneos" class="on">Torneos</button>
+    <button data-scope="ladder">Ladder</button>
+  </nav>
+</header>
+
+<main>
+  <section class="controls">
+    <label>Regulación <select id="reg"></select></label>
+    <nav class="tabs small" id="view">
+      <button data-view="pokemon" class="on">Pokémon</button>
+      <button data-view="pairs">Parejas</button>
+      <button data-view="trios">Tríos</button>
+    </nav>
+    <input id="q" type="search" placeholder="Buscar Pokémon (ej. Incineroar, Rillaboom)">
+  </section>
+  <p class="notice" id="notice" hidden></p>
+  <div id="kpis" class="kpis"></div>
+
+  <div class="layout">
+    <section class="card">
+      <table id="tbl"><thead></thead><tbody></tbody></table>
+      <button id="more" class="more" hidden>Ver más</button>
+    </section>
+    <aside class="card detail" id="detail">
+      <p class="hint">Pulsa una fila para ver contra qué gana y contra qué pierde.</p>
+    </aside>
+  </div>
+
+  <section class="card events" id="events-card">
+    <h2>Torneos incluidos</h2>
+    <table id="events"><thead><tr><th>Fecha</th><th>Torneo</th><th class="n">Jugadores</th><th>Fuente</th><th>Rondas</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+
+<footer>
+  Datos de torneos: <a href="https://pokedata.ovh/standings2/">pokedata.ovh</a> (RK9), <a href="https://play.limitlesstcg.com/">Limitless</a> (100+ jugadores) y <a href="https://pokestats.top/championships/">pokestats.top</a> (Victory Road).
+  Ladder: <a href="https://www.smogon.com/stats/">estadísticas de Showdown</a>, corte 1760. Se actualiza cada lunes.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

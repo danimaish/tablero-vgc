@@ -3,10 +3,10 @@ import re
 
 FORMS = {
     "hisuian": "Hisui", "alolan": "Alola", "galarian": "Galar", "paldean": "Paldea",
-    "female": "F", "eternal flower": "Eternal", "therian": "Therian", "bloodmoon": "Bloodmoon",
+    "female": "F", "therian": "Therian", "bloodmoon": "Bloodmoon",
     "wellspring mask": "Wellspring", "hearthflame mask": "Hearthflame", "cornerstone mask": "Cornerstone",
 }
-IGNORE = {"male", "unremarkable form", "incarnate forme", "teal mask", "normal form", "standard mode"}
+IGNORE = {"eternal flower", "male", "unremarkable form", "incarnate forme", "teal mask", "normal form", "standard mode"}
 
 
 def species_name(name):
@@ -25,6 +25,8 @@ def species_name(name):
             return f"{base}-Paldea-{form.split()[0].title()}"
         return base
     name = re.sub(r"-Mega(-[XY])?$", "", name)       # la mega se ve por el objeto
+    if name.lower() in ("floette-eternal", "floette-eternal-flower"):
+        return "Floette"
     if re.fullmatch(r"[a-z0-9-]+", name):            # ids de Limitless: "raichu", "arcanine-hisui"
         name = "-".join(p.capitalize() for p in name.split("-"))
     return name

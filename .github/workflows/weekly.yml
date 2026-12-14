@@ -1,28 +1,43 @@
 name: Actualización semanal
 on:
   schedule:
-    - cron: "0 6 * * 1"     # lunes 06:00 UTC
+    - cron: "0 6 * * 1"     # lunes 06:00 UTC (07:00 en Madrid)
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "collector/**"]
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency: { group: weekly, cancel-in-progress: false }
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests
       - name: Descargar torneos nuevos
+        if: github.event_name != 'push'
         run: cd collector && python fetch.py
-      - name: Calcular estadísticas
-        run: cd collector && python stats.py
-      - name: Guardar
+      - name: Guardar datos descargados
+        if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git commit -m "Actualización semanal de datos [skip ci]" || exit 0
           git pull --rebase && git push
+      - name: Calcular estadísticas
+        run: cd collector && python stats.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}

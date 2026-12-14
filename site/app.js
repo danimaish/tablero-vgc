@@ -1,0 +1,201 @@
+"use strict";
+const $ = s => document.querySelector(s);
+const state = { scope: "torneos", view: "pokemon", reg: null, q: "", sort: { key: "teams", asc: false }, shown: 100, selected: null };
+let index, ladder, summary, shardCache = {};
+
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const spriteId = n => n.toLowerCase().replace(/[^a-z0-9-]/g, "");
+const fmt = n => n == null ? "–" : n.toLocaleString("es-ES");
+const pct = n => n == null ? "–" : n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+const wrClass = w => w == null ? "" : w >= 53 ? "good" : w <= 47 ? "bad" : "";
+
+function mon(n) {
+  return `<span class="mon"><img loading="lazy" alt="" src="https://play.pokemonshowdown.com/sprites/gen5/${spriteId(n)}.png" onerror="this.style.visibility='hidden'">${n}</span>`;
+}
+const mons = list => `<span class="mons">${list.map(mon).join("")}</span>`;
+
+async function getJSON(url) { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(url); return r.json(); }
+
+async function init() {
+  [index, ladder] = await Promise.all([getJSON("data/index.json"), getJSON("data/ladder.json").catch(() => ({}))]);
+  $("#updated").textContent = "actualizado " + index.updated;
+  const p = new URLSearchParams(location.hash.slice(1));
+  state.scope = p.get("s") || "torneos";
+  state.view = p.get("v") || "pokemon";
+  state.reg = p.get("r");
+  document.querySelectorAll("#scope button").forEach(b => b.onclick = () => { state.scope = b.dataset.scope; state.reg = null; state.view = "pokemon"; load(); });
+  document.querySelectorAll("#view button").forEach(b => b.onclick = () => { if (b.disabled) return; state.view = b.dataset.view; state.shown = 100; state.selected = null; state.sort = { key: "teams", asc: false }; render(); });
+  $("#reg").onchange = e => { state.reg = e.target.value; load(); };
+  $("#q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); state.shown = 100; render(); };
+  $("#more").onclick = () => { state.shown += 200; render(); };
+  load();
+}
+
+function regsForScope() {
+  return state.scope === "torneos" ? index.regulations.map(r => r.regulation) : Object.keys(ladder).sort().reverse();
+}
+
+async function load() {
+  const regs = regsForScope();
+  if (!state.reg || !regs.includes(state.reg)) state.reg = regs.includes(index.default) ? index.default : regs[0];
+  $("#reg").innerHTML = regs.map(r => `<option ${r === state.reg ? "selected" : ""}>${r}</option>`).join("");
+  document.querySelectorAll("#scope button").forEach(b => b.classList.toggle("on", b.dataset.scope === state.scope));
+  state.selected = null; state.shown = 100;
+  if (state.scope === "torneos") {
+    summary = await getJSON(`data/${slug(state.reg)}/summary.json`);
+  } else {
+    state.view = "pokemon";
+  }
+  state.sort = { key: state.scope === "ladder" ? "usage" : "teams", asc: false };
+  render();
+}
+
+function rowsForView() {
+  if (state.scope === "ladder") return ladder[state.reg].pokemon.map(p => ({ core: [p.name], usage: p.usage, teammates: p.teammates, items: p.items }));
+  return summary[state.view];
+}
+
+function columns() {
+  if (state.scope === "ladder") return [
+    { key: "rank", label: "#", n: true }, { key: "core", label: "Pokémon" }, { key: "usage", label: "Uso", n: true },
+    { key: "teammates", label: "Compañeros más comunes" }, { key: "items", label: "Objetos" }];
+  const c = [{ key: "rank", label: "#", n: true }, { key: "core", label: state.view === "pokemon" ? "Pokémon" : "Core" },
+    { key: "teams", label: "Equipos", n: true }, { key: "usage", label: "Uso", n: true },
+    { key: "games", label: "Partidas", n: true }, { key: "winrate", label: "% victoria", n: true }];
+  if (state.view === "pokemon") c.push({ key: "items", label: "Objetos" });
+  return c;
+}
+
+function render() {
+  document.querySelectorAll("#view button").forEach(b => {
+    b.classList.toggle("on", b.dataset.view === state.view);
+    b.disabled = state.scope === "ladder" && b.dataset.view !== "pokemon";
+    b.style.opacity = b.disabled ? .35 : 1;
+  });
+  location.hash = new URLSearchParams({ s: state.scope, r: state.reg, v: state.view }).toString();
+  renderKpis();
+  const cols = columns();
+  let rows = rowsForView().map(r => ({ ...r, games: (r.w || 0) + (r.l || 0) + (r.t || 0) }));
+  // ranking por uso para la columna #
+  [...rows].sort((a, b) => (b.teams ?? b.usage) - (a.teams ?? a.usage)).forEach((r, i) => r.rank = i + 1);
+  if (state.q) {
+    const terms = state.q.split(/[\s,+]+/).filter(Boolean);
+    rows = rows.filter(r => terms.every(t => r.core.some(m => m.toLowerCase().includes(t))));
+  }
+  const { key, asc } = state.sort;
+  rows.sort((a, b) => {
+    const va = key === "core" ? a.core.join() : a[key], vb = key === "core" ? b.core.join() : b[key];
+    if (va == null) return 1; if (vb == null) return -1;
+    return (va < vb ? -1 : va > vb ? 1 : 0) * (asc ? 1 : -1);
+  });
+  const maxUsage = Math.max(...rows.map(r => r.usage || 0), 1);
+  $("#tbl thead").innerHTML = "<tr>" + cols.map(c => `<th data-k="${c.key}" class="${c.n ? "n" : ""} ${key === c.key ? "sorted" + (asc ? " asc" : "") : ""}">${c.label}</th>`).join("") + "</tr>";
+  $("#tbl thead").querySelectorAll("th").forEach(th => th.onclick = () => {
+    const k = th.dataset.k; if (k === "teammates" || k === "items") return;
+    state.sort = { key: k, asc: state.sort.key === k ? !state.sort.asc : k === "core" || k === "rank" };
+    render();
+  });
+  const body = rows.slice(0, state.shown).map(r => {
+    const k = r.core.join(" + ");
+    const cells = cols.map(c => {
+      switch (c.key) {
+        case "rank": return `<td class="n">${r.rank}</td>`;
+        case "core": return `<td>${mons(r.core)}</td>`;
+        case "teams": return `<td class="n">${fmt(r.teams)}</td>`;
+        case "usage": return `<td class="n">${pct(r.usage)}<span class="bar"><i style="width:${100 * r.usage / maxUsage}%"></i></span></td>`;
+        case "games": return `<td class="n">${fmt(r.games)}</td>`;
+        case "winrate": return `<td class="n wr ${wrClass(r.winrate)}">${pct(r.winrate)}</td>`;
+        case "items": return `<td>${(r.items || []).map(i => i[0]).join(", ")}</td>`;
+        case "teammates": return `<td>${mons((r.teammates || []).slice(0, 5).map(t => t[0]))}</td>`;
+      }
+    }).join("");
+    return `<tr data-k="${k}" class="${state.selected === k ? "sel" : ""}">${cells}</tr>`;
+  }).join("");
+  $("#tbl tbody").innerHTML = body || `<tr><td colspan="${cols.length}" class="hint">Sin resultados.</td></tr>`;
+  $("#more").hidden = rows.length <= state.shown;
+  $("#more").textContent = `Ver más (${fmt(rows.length - state.shown)} restantes)`;
+  $("#tbl tbody").querySelectorAll("tr[data-k]").forEach(tr => tr.onclick = () => select(tr.dataset.k, rows.find(r => r.core.join(" + ") === tr.dataset.k)));
+  renderEvents();
+  if (!state.selected) $("#detail").innerHTML = state.scope === "ladder"
+    ? `<p class="hint">El ladder solo da uso y compañeros. El % de victoria y los matchups salen de los torneos.</p>`
+    : `<p class="hint">Pulsa una fila para ver contra qué gana y contra qué pierde.</p>`;
+}
+
+function renderKpis() {
+  const n = $("#notice");
+  if (state.scope === "ladder") {
+    const l = ladder[state.reg];
+    $("#kpis").innerHTML = kpi(l.month, "mes de las estadísticas") + kpi(fmt(l.battles), "partidas de ladder") + kpi("1760+", "rating mínimo");
+    n.hidden = !!ladder[index.default];
+    n.textContent = `Todavía no hay estadísticas de ladder de ${index.default}. Se muestran las de ${state.reg}.`;
+    return;
+  }
+  const s = summary;
+  $("#kpis").innerHTML = kpi(fmt(s.events.length), "torneos") + kpi(fmt(s.teams), "equipos") + kpi(fmt(s.matches), "partidas con rival conocido") + kpi(fmt(s.pokemon.length), "Pokémon distintos");
+  if (s.matches === 0) {
+    n.hidden = false;
+    n.textContent = `De ${s.regulation} todavía hay pocos datos y ningún torneo con rondas. El % de victoria sale del récord final de cada equipo, y los matchups aparecerán cuando haya torneos con rondas (por ejemplo, Birmingham).`;
+  } else n.hidden = true;
+}
+const kpi = (b, s) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`;
+
+function renderEvents() {
+  const card = $("#events-card");
+  if (state.scope === "ladder") { card.hidden = true; return; }
+  card.hidden = false;
+  $("#events tbody").innerHTML = summary.events.map(e => `<tr><td>${e.date}</td><td><a href="${e.url}" target="_blank" rel="noopener">${e.name}</a></td><td class="n">${fmt(e.players)}</td><td>${e.source}</td><td>${e.rounds ? "sí" : "no"}</td></tr>`).join("");
+}
+
+async function select(k, row) {
+  if (state.scope === "ladder") {
+    state.selected = k;
+    $("#detail").innerHTML = `<h3>${mons(row.core)}</h3><p class="meta">Uso en ladder: ${pct(row.usage)}</p><h4>Compañeros más comunes</h4>` +
+      `<table><tbody>${row.teammates.map(t => `<tr><td>${mon(t[0])}</td></tr>`).join("")}</tbody></table>`;
+    render(); return;
+  }
+  state.selected = k;
+  document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.k === k));
+  const shard = slug(row.core[0]);
+  const url = `data/${slug(state.reg)}/m/${shard}.json`;
+  $("#detail").innerHTML = `<p class="hint">Cargando…</p>`;
+  try { shardCache[url] = shardCache[url] || await getJSON(url); } catch { shardCache[url] = {}; }
+  const m = shardCache[url][k];
+  let html = `<h3>${mons(row.core)}</h3><p class="meta">${fmt(row.teams)} equipos · ${pct(row.usage)} de uso · ${pct(row.winrate)} de victorias en ${fmt(row.w + row.l + row.t)} partidas</p>`;
+  if (!m) { $("#detail").innerHTML = html + `<p class="hint">No hay partidas con rival conocido para este core todavía.</p>`; return; }
+  html += matchupBlock("Contra Pokémon rivales", m.vs_pokemon, x => mon(x));
+  if (m.vs_pairs.length) html += matchupBlock("Contra parejas rivales", m.vs_pairs, x => mons(x.split(" + ")));
+  $("#detail").innerHTML = html;
+  $("#detail").querySelectorAll("table.mu").forEach(t => {
+    t.querySelectorAll("th").forEach(th => th.onclick = () => sortMu(t, th.dataset.i));
+  });
+}
+
+function matchupBlock(title, list, label) {
+  const MIN = 20;
+  const rated = list.map(([o, g, w, t]) => ({ o, g, wr: 100 * (w + t / 2) / g }));
+  const solid = rated.filter(x => x.g >= MIN);
+  const best = [...solid].sort((a, b) => b.wr - a.wr).slice(0, 3);
+  const worst = [...solid].sort((a, b) => a.wr - b.wr).slice(0, 3);
+  const line = (x) => `<tr><td>${label(x.o)}</td><td class="n">${fmt(x.g)}</td><td class="n wr ${wrClass(x.wr)}">${pct(x.wr)}</td></tr>`;
+  let h = `<h4>${title}</h4>`;
+  if (solid.length >= 4) {
+    h += `<table><tbody><tr><td colspan="3" class="meta">Mejores (rivales con ${MIN}+ partidas)</td></tr>${best.map(line).join("")}` +
+         `<tr><td colspan="3" class="meta">Peores</td></tr>${worst.map(line).join("")}</tbody></table>`;
+  }
+  h += `<table class="mu"><thead><tr><th data-i="0">Rival</th><th data-i="1" class="n sorted">Partidas</th><th data-i="2" class="n">% victoria</th></tr></thead><tbody>` +
+       rated.map(x => `<tr data-g="${x.g}" data-wr="${x.wr}" data-o="${x.o}">${line(x).slice(4, -5)}</tr>`).join("") + `</tbody></table>`;
+  return h;
+}
+
+function sortMu(table, i) {
+  const tb = table.tBodies[0], rows = [...tb.rows];
+  const th = table.tHead.rows[0].cells[i];
+  const asc = th.classList.contains("sorted") && !th.classList.contains("asc");
+  [...table.tHead.rows[0].cells].forEach(c => c.classList.remove("sorted", "asc"));
+  th.classList.add("sorted"); if (asc) th.classList.add("asc");
+  const get = r => i == 0 ? r.dataset.o : i == 1 ? +r.dataset.g : +r.dataset.wr;
+  rows.sort((a, b) => (get(a) < get(b) ? -1 : get(a) > get(b) ? 1 : 0) * (asc ? 1 : -1));
+  rows.forEach(r => tb.appendChild(r));
+}
+
+init().catch(e => { document.body.insertAdjacentHTML("beforeend", `<p class="notice">No se pudieron cargar los datos: ${e.message}</p>`); });

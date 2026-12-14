@@ -12,6 +12,8 @@ import json
 import pathlib
 import re
 
+from normalize import species_name
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "site" / "data"
@@ -30,7 +32,11 @@ def load_events():
     evs = []
     for src in ("pokedata", "limitless", "pokestats"):
         for p in sorted((RAW / src).glob("*.json")):
-            evs.append(json.loads(p.read_text()))
+            ev = json.loads(p.read_text())
+            for t in ev["teams"].values():          # vuelve a normalizar por si cambian las reglas de nombres
+                for m in t["mons"]:
+                    m["species"] = species_name(m["species"])
+            evs.append(ev)
     return evs
 
 
