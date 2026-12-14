@@ -259,7 +259,7 @@ async function select(k, row) {
                   ["Contra parejas rivales", m.vs_pairs, x => mons(x.split(" + ")), 15],
                   ["Contra tríos rivales", m.vs_trios, x => mons(x.split(" + ")), 10],
                   ["Contra cuartetos rivales", m.vs_quads, x => mons(x.split(" + ")), 10]];
-  html += blocks.filter(b => b[1] && b[1].length).map((b, i) => matchupBlock(b[0], b[1], b[2], b[3], i === 0)).join("");
+  html += blocks.filter(b => b[1] && b[1].length).map(b => matchupBlock(b[0], b[1], b[2], b[3], false)).join("");
   $("#detail").innerHTML = html;
   $("#detail").querySelectorAll("table.mu").forEach(t => {
     t.querySelectorAll("th").forEach(th => th.onclick = () => sortMu(t, th.dataset.i));
