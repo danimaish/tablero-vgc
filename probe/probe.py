@@ -120,49 +120,44 @@ def browse(url, tag, link_filter=None, action=None):
 
 
 def pokedata():
-    for u in ["https://pokedata.ovh/standings2/1000080", "https://www.pokedata.ovh/standings2/1000080"]:
-        try:
-            r = get(u)
-            report.append(f"- html ({len(r.text)} bytes): {r.text[:800]!r}")
-            scripts = re.findall(r'src="([^"]+)"', r.text)
-            report.append(f"- scripts: {scripts[:10]}")
-        except Exception as e:
-            report.append(f"- error: {e!r}")
-    links = browse("https://pokedata.ovh/standings2/1000080", "pokedata")
-    sub = [l for l in links if "pokedata" in l and "1000080" in l and l.rstrip("/") != "https://pokedata.ovh/standings2/1000080"]
-    for i, l in enumerate(sub[:3]):
-        report.append(f"\n### Subpágina {l}")
-        browse(l, f"pokedata_sub{i}")
+    r = requests.post("https://pokedata.ovh/standings2/1000080", data={"id": "1000080", "division": "Masters"}, headers=UA, timeout=60)
+    report.append(f"- POST Masters -> {r.status_code}, {len(r.text)} bytes")
+    (OUT / "pokedata_masters.html").write_text(r.text[:400_000])
+    links = sorted(set(re.findall(r'(?:href|action)="([^"]+)"', r.text)))
+    report.append(f"- enlaces/forms: {links[:30]}")
+    report.append(f"- html (fragmento central): {r.text[3000:6000]!r}")
 
 
 def pokestats():
-    regs = get("https://pokestats.top/api/championships/reg/Champions%20Reg.M-C").json()["data"]
-    save("pokestats_mc_events.json", regs)
-    report.append(f"- eventos M-C: {len(regs)}; ejemplos: " + "; ".join(f"{e['id']} {e['name']} ({e['players']})" for e in regs[:8]))
-    big = sorted(regs, key=lambda e: -e["players"])[0]
-    report.append(f"- abro el evento más grande: {big['name']}")
-
     def act(page):
-        page.get_by_text("Reg.M-C").first.click()
-        page.wait_for_timeout(3000)
-        page.get_by_text(big["name"]).first.click()
-        page.wait_for_timeout(5000)
-        # intentar abrir el primer jugador
-        page.locator("table tr, [class*=row], [class*=player]").nth(1).click()
-
+        page.select_option("select", "Champions Reg.M-C")
+        page.wait_for_timeout(4000)
+        page.get_by_text("2027 Stuttgart Regional Championship").first.click()
+        page.wait_for_timeout(6000)
     browse("https://pokestats.top/championships/", "pokestats", action=act)
 
 
 def rk9():
-    links = browse("https://rk9.gg/event/pokemon-gdansk-2027", "rk9", r"rk9\.gg")
-    pair = [l for l in links if re.search(r"/(pairings|roster|tournament)/", l)]
-    for i, l in enumerate(pair[:3]):
-        report.append(f"\n### Subpágina {l}")
-        browse(l, f"rk9_sub{i}", r"rk9\.gg/(pairings|roster|teamlist|tournament)")
+    url = "https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux"
+    r = get(url)
+    (OUT / "rk9_pairings.html").write_text(r.text[:600_000])
+    report.append(f"- pairings html: {len(r.text)} bytes; ¿todas las rondas en el HTML? P2R16 presente: {'P2R16' in r.text}")
+    i = r.text.find('class="row row-cols')
+    report.append(f"- fragmento de una partida: {r.text[i:i+2500]!r}" if i >= 0 else f"- fragmento: {r.text[20000:23000]!r}")
+    r = get("https://www.rk9.gg/roster/GD002-0AEzTp3tRJXkux")
+    (OUT / "rk9_roster.html").write_text(r.text[:600_000])
+    tl = sorted(set(re.findall(r'href="([^"]*teamlist[^"]*)"', r.text)))
+    report.append(f"- roster html: {len(r.text)} bytes; enlaces a teamlist: {len(tl)}; ejemplos: {tl[:3]}")
+    if tl:
+        u = tl[0] if tl[0].startswith("http") else "https://www.rk9.gg" + tl[0]
+        t = get(u)
+        (OUT / "rk9_teamlist.html").write_text(t.text[:200_000])
+        txt = re.sub(r"<[^>]+>", " ", t.text)
+        txt = re.sub(r"\s+", " ", txt)
+        report.append(f"- teamlist texto: {txt[:3000]}")
 
 
-for title, fn in [("Limitless (API)", limitless), ("Smogon (ladder)", smogon),
-                  ("pokedata.ovh", pokedata), ("pokestats.top", pokestats), ("RK9", rk9)]:
+for title, fn in [("pokedata.ovh", pokedata), ("pokestats.top", pokestats), ("RK9", rk9)]:
     section(title, fn)
 
 (OUT / "report.md").write_text("\n".join(report))
