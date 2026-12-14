@@ -24,10 +24,37 @@ def is_valid(name):
     return base not in NATURES
 
 
+PREFIX = {"Alolan": "Alola", "Galarian": "Galar", "Hisuian": "Hisui", "Paldean": "Paldea",
+          "Heat": "Heat", "Wash": "Wash", "Frost": "Frost", "Fan": "Fan", "Mow": "Mow", "Bloodmoon": "Bloodmoon"}
+
+
+def display_to_id(name):
+    """Nombres de Limitless ("Alolan Ninetales", "Indeedee ♀", "Lycanroc Dusk") -> estilo Showdown."""
+    name = name.replace("♀", "-F").replace("♂", "").strip()
+    name = re.sub(r"\s+-F$", "-F", name)
+    if name == "Eternal Flower Floette":
+        return "Floette"
+    if name == "Low Key Toxtricity":
+        return "Toxtricity"
+    m = re.match(r"^Paldean Tauros (\w+) Breed$", name)
+    if m:
+        return f"Tauros-Paldea-{m.group(1)}"
+    m = re.match(r"^(\w+) (.+)$", name)
+    if m and m.group(1) in PREFIX and m.group(2) != "Jr.":
+        return f"{m.group(2)}-{PREFIX[m.group(1)]}"
+    m = re.match(r"^(Lycanroc|Urshifu|Ogerpon|Necrozma|Calyrex|Oricorio) (.+?)( Form)?$", name)
+    if m:
+        return f"{m.group(1)}-{m.group(2).replace(' ', '-')}"
+    m = re.match(r"^(\w+) \w+ Form$", name)             # "Tatsugiri Droopy Form"
+    if m:
+        return m.group(1)
+    return name
+
+
 def species_name(name):
     if not name:
         return "?"
-    name = name.strip()
+    name = display_to_id(name.strip())
     m = re.match(r"^(.*?)\s*\[(.+)\]$", name)         # "Floette [Eternal Flower]" (RK9)
     if m:
         base, form = m.group(1), m.group(2).lower()

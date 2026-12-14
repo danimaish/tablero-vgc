@@ -17,7 +17,19 @@ from normalize import is_valid, limitless_regulation, species_name
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "site" / "data"
-TOP_OPP = 40
+TOP_OPP = 30                       # rivales guardados por tipo en cada core
+MIN_TEAMS_MU = 5                   # equipos mínimos de un core para calcular sus matchups
+TOP_OPP_CORES = {2: 400, 3: 400, 4: 300}   # cores rivales considerados (los más usados)
+N_SHARDS = 256
+
+
+def shard_of(k):
+    # FNV-1a de 32 bits sobre UTF-8; la página calcula lo mismo para saber qué archivo cargar
+    h = 0x811C9DC5
+    for byte in k.encode("utf-8"):
+        h ^= byte
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return h % N_SHARDS
 
 
 SPELL = collections.defaultdict(collections.Counter)   # clave sin signos -> grafías vistas
@@ -74,16 +86,16 @@ def build(reg, events):
     evs = [e for e in events if e.get("regulation") == reg]
     rows = {n: collections.defaultdict(new_row) for n in (1, 2, 3, 4)}
     n_teams = 0
-    # matchups[core_key][("p"|"c", opp_key)] = [partidas, victorias, empates]
-    mu = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
-    n_matches = 0
+    event_feats = []
     for e in evs:
         feats = {}
         for pid, t in e["teams"].items():
             if len(t["mons"]) < 4:
                 continue
             singles, pairs, trios, quads = team_cores(t["mons"])
-            feats[pid] = (singles, pairs, trios, quads)
+            by_size = {2: [key(c) for c in pairs], 3: [key(c) for c in trios], 4: [key(c) for c in quads]}
+            feats[pid] = {"singles": singles, "by_size": by_size,
+                          "keys": singles + by_size[2] + by_size[3] + by_size[4]}
             n_teams += 1
             w, l, ti = t["record"]
             for size, cores in ((1, [(s,) for s in singles]), (2, pairs), (3, trios), (4, quads)):
@@ -101,28 +113,37 @@ def build(reg, events):
                     r["abilities"][canon_key(m["ability"])] += 1
                 for mv in {canon_key(x) for x in m.get("moves") or [] if x}:
                     r["moves"][mv] += 1
+        event_feats.append((e, feats))
+
+    # ---- matchups (segunda pasada) ----
+    # Se calculan para los cores con al menos MIN_TEAMS_MU equipos, contra Pokémon y contra los cores rivales
+    # más usados (parejas, tríos y cuartetos). Con 1-4 equipos no hay partidas suficientes para sacar nada.
+    eligible = {key(c) for size in (1, 2, 3, 4) for c, r in rows[size].items() if r["teams"] >= MIN_TEAMS_MU}
+    top_opp = {size: {key(c) for c, _ in sorted(rows[size].items(), key=lambda kv: -kv[1]["teams"])[:TOP_OPP_CORES[size]]}
+               for size in (2, 3, 4)}
+    mu = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
+    n_matches = 0
+    for e, feats in event_feats:
         for a, b, res in e["matches"]:
             if a not in feats or b not in feats:
                 continue
             n_matches += 1
             for me, opp, score in ((a, b, res), (b, a, 1 - res)):
-                s1, s2, s3, s4 = feats[me]
-                o1, o2, _, _ = feats[opp]
-                opp_feats = [("p", o) for o in o1] + [("c", key(o)) for o in o2]
-                for c in [(s,) for s in s1] + s2:
-                    d = mu[key(c)]
+                mine = [k for k in feats[me]["keys"] if k in eligible]
+                if not mine:
+                    continue
+                o = feats[opp]
+                opp_feats = [("p", x) for x in o["singles"]]
+                for size in (2, 3, 4):
+                    opp_feats += [(f"c{size}", k) for k in o["by_size"][size] if k in top_opp[size]]
+                win, tie = score == 1, score == 0.5
+                for k in mine:
+                    d = mu[k]
                     for f in opp_feats:
                         x = d[f]
                         x[0] += 1
-                        x[1] += score == 1
-                        x[2] += score == 0.5
-                for c in s3 + s4:
-                    d = mu[key(c)]
-                    for o in o1:
-                        x = d[("p", o)]
-                        x[0] += 1
-                        x[1] += score == 1
-                        x[2] += score == 0.5
+                        x[1] += win
+                        x[2] += tie
 
     def table(size):
         out = []
@@ -147,7 +168,7 @@ def build(reg, events):
         old.unlink()
     summary = {
         "regulation": reg, "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "teams": n_teams, "matches": n_matches,
+        "teams": n_teams, "matches": n_matches, "min_teams_mu": MIN_TEAMS_MU, "shards": N_SHARDS,
         "events": sorted(({"name": e["name"], "date": e["date"], "players": e["players"], "source": e["source"],
                            "url": e["url"], "rounds": bool(e["matches"])} for e in evs), key=lambda x: x["date"], reverse=True),
         "pokemon": table(1), "pairs": table(2), "trios": table(3), "quads": table(4),
@@ -155,14 +176,17 @@ def build(reg, events):
     (d / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
 
     shards = collections.defaultdict(dict)
+    names = {"p": "vs_pokemon", "c2": "vs_pairs", "c3": "vs_trios", "c4": "vs_quads"}
     for ck, opps in mu.items():
-        def top(kind):
-            lst = [[o, g, w, t] for (k, o), (g, w, t) in opps.items() if k == kind]
-            lst.sort(key=lambda x: -x[1])
-            return lst[:TOP_OPP]
-        shards[slug(ck.split(" + ")[0])][ck] = {"vs_pokemon": top("p"), "vs_pairs": top("c")}
-    for s, content in shards.items():
-        (d / "m" / f"{s}.json").write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")))
+        out = {v: [] for v in names.values()}
+        for (kind, o), (g, w, t) in opps.items():
+            out[names[kind]].append([o, g, w, t])
+        for v in out:
+            out[v].sort(key=lambda x: -x[1])
+            out[v] = out[v][:TOP_OPP]
+        shards[shard_of(ck)][ck] = out
+    for sh, content in shards.items():
+        (d / "m" / f"{sh}.json").write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")))
     print(f"{reg}: {len(evs)} eventos, {n_teams} equipos, {n_matches} partidas, "
           f"{len(summary['pokemon'])} Pokémon, {len(summary['pairs'])} parejas, {len(summary['trios'])} tríos, "
           f"{len(summary['quads'])} cuartetos")

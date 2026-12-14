@@ -187,35 +187,49 @@ async function select(k, row) {
   }
   state.selected = k;
   document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.k === k));
-  const shard = slug(row.core[0]);
-  const url = `data/${slug(state.reg)}/m/${shard}.json`;
+  const url = `data/${slug(state.reg)}/m/${shardOf(k, summary.shards || 256)}.json`;
   $("#detail").innerHTML = `<p class="hint">Cargando…</p>`;
   try { shardCache[url] = shardCache[url] || await getJSON(url); } catch { shardCache[url] = {}; }
   const m = shardCache[url][k];
   let html = `<h3>${mons(row.core)}</h3><p class="meta">${fmt(row.teams)} equipos · ${pct(row.usage)} de uso · ${pct(row.winrate)} de victorias en ${fmt(row.w + row.l + row.t)} partidas</p>`;
-  if (!m) { $("#detail").innerHTML = html + `<p class="hint">No hay partidas con rival conocido para este core todavía.</p>`; return; }
-  html += matchupBlock("Contra Pokémon rivales", m.vs_pokemon, x => mon(x));
-  if (m.vs_pairs.length) html += matchupBlock("Contra parejas rivales", m.vs_pairs, x => mons(x.split(" + ")));
+  if (!m) {
+    const few = row.teams < (summary.min_teams_mu || 5);
+    $("#detail").innerHTML = html + `<p class="hint">${few
+      ? `Este core lo llevan solo ${row.teams} equipo(s). Los matchups se calculan a partir de ${summary.min_teams_mu || 5} equipos, porque con menos no hay partidas suficientes.`
+      : "No hay partidas con rival conocido para este core todavía."}</p>`;
+    return;
+  }
+  const blocks = [["Contra Pokémon rivales", m.vs_pokemon, x => mon(x), 20],
+                  ["Contra parejas rivales", m.vs_pairs, x => mons(x.split(" + ")), 15],
+                  ["Contra tríos rivales", m.vs_trios, x => mons(x.split(" + ")), 10],
+                  ["Contra cuartetos rivales", m.vs_quads, x => mons(x.split(" + ")), 10]];
+  html += blocks.filter(b => b[1] && b[1].length).map((b, i) => matchupBlock(b[0], b[1], b[2], b[3], i === 0)).join("");
   $("#detail").innerHTML = html;
   $("#detail").querySelectorAll("table.mu").forEach(t => {
     t.querySelectorAll("th").forEach(th => th.onclick = () => sortMu(t, th.dataset.i));
   });
 }
 
-function matchupBlock(title, list, label) {
-  const MIN = 20;
+// mismo hash que collector/stats.py (FNV-1a 32 bits sobre UTF-8)
+function shardOf(k, n) {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(k)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h % n;
+}
+
+function matchupBlock(title, list, label, MIN, open) {
   const rated = list.map(([o, g, w, t]) => ({ o, g, wr: 100 * (w + t / 2) / g }));
   const solid = rated.filter(x => x.g >= MIN);
   const best = [...solid].sort((a, b) => b.wr - a.wr).slice(0, 3);
   const worst = [...solid].sort((a, b) => a.wr - b.wr).slice(0, 3);
   const line = (x) => `<tr><td>${label(x.o)}</td><td class="n">${fmt(x.g)}</td><td class="n wr ${wrClass(x.wr)}">${pct(x.wr)}</td></tr>`;
-  let h = `<h4>${title}</h4>`;
+  let h = `<details ${open ? "open" : ""}><summary><h4>${title}</h4></summary>`;
   if (solid.length >= 4) {
     h += `<table><tbody><tr><td colspan="3" class="meta">Mejores (rivales con ${MIN}+ partidas)</td></tr>${best.map(line).join("")}` +
          `<tr><td colspan="3" class="meta">Peores</td></tr>${worst.map(line).join("")}</tbody></table>`;
   }
   h += `<table class="mu"><thead><tr><th data-i="0">Rival</th><th data-i="1" class="n sorted">Partidas</th><th data-i="2" class="n">% victoria</th></tr></thead><tbody>` +
-       rated.map(x => `<tr data-g="${x.g}" data-wr="${x.wr}" data-o="${x.o}">${line(x).slice(4, -5)}</tr>`).join("") + `</tbody></table>`;
+       rated.map(x => `<tr data-g="${x.g}" data-wr="${x.wr}" data-o="${x.o}">${line(x).slice(4, -5)}</tr>`).join("") + `</tbody></table></details>`;
   return h;
 }
 

@@ -60,3 +60,9 @@ tr.expand:hover{background:none}
 tr.open .caret{transform:rotate(90deg)}
 [hidden]{display:none!important}
 #tbl td .mons{flex-wrap:nowrap}
+.detail details{border-top:1px solid var(--line);margin-top:6px}
+.detail summary{cursor:pointer;list-style:none;padding:4px 0}
+.detail summary::-webkit-details-marker{display:none}
+.detail summary h4{display:inline-block}
+.detail summary h4::before{content:"▸ ";color:var(--muted)}
+.detail details[open] summary h4::before{content:"▾ "}
