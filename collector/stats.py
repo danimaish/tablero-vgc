@@ -59,7 +59,7 @@ def key(core):
 
 def load_events():
     evs = []
-    for src in ("pokedata", "limitless", "vrcircuit", "pokestats"):
+    for src in ("pokedata", "limitless", "vrcircuit", "pokestats", "worldcup"):
         for p in sorted((RAW / src).glob("*.json")):
             ev = json.loads(p.read_text())
             if src == "limitless":                  # reclasifica por el nombre (Limitless aún no tiene código M-D)
@@ -94,7 +94,7 @@ def new_row():
 
 # grupos del filtro por fuente de la web
 SOURCE_GROUPS = {"limitless": ("Limitless", {"limitless"}), "vr": ("Victory Road", {"vrcircuit", "pokestats"}),
-                 "rk9": ("RK9 (regionales)", {"pokedata"})}
+                 "worldcup": ("World Cup VGC", {"worldcup"}), "rk9": ("RK9 (regionales)", {"pokedata"})}
 
 
 def build(reg, events, group=None):

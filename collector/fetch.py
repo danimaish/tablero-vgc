@@ -333,9 +333,113 @@ def fetch_smogon():
             target.write_text(json.dumps(slim, ensure_ascii=False))
 
 
+# ---------------- World Cup VGC (worldcupvgc.com + vrpastes) ----------------
+WC = "https://worldcupvgc.com"
+WC_START = dt.date(2026, 12, 2)          # semana 1 (las jornadas van de miércoles a miércoles)
+CACHE = ROOT / "data" / "cache"
+PASTE_API = "https://vrpaste-backend.vercel.app/api/paste/{}?lang=english"   # la API que usa la propia web de vrpastes
+
+
+def wc_paste(pid):
+    f = CACHE / "vrpastes" / f"{pid}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    try:
+        d = get(PASTE_API.format(pid)).json()
+    except Exception as e:
+        print(f"  paste {pid}: {e!r}", file=sys.stderr)
+        return None
+    mons = [{"species": species_name(m.get("species") or m.get("name") or ""), "item": m.get("item"),
+             "ability": m.get("ability"), "moves": [x for x in (m.get("moves") or []) if x]}
+            for m in d.get("teams") or []]
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(mons, ensure_ascii=False))
+    time.sleep(0.3)
+    return mons
+
+
+def wc_parse_match(html):
+    s = html.replace("<!-- -->", "")
+    wk = re.search(r"Group Stage, Week (\d+)|Week (\d+) of the World Cup", s)
+    week = int(next(g for g in wk.groups() if g)) if wk else None
+    stage = "group" if "— Group Stage" in s else "playoff"
+    i = s.find(">Sets<")
+    sets = []
+    if i < 0:
+        return week, stage, sets
+    parts = re.split(r"<span[^>]*>Set (\d+)</span>", s[i:])
+    for n, blk in zip(parts[1::2], parts[2::2]):
+        blk = blk.split("</li>")[0] if "</li>" in blk else blk
+        anchors = [m for m in re.finditer(r'<a[^>]*title="([^"]+)"[^>]*href="/teams/([^/"]+)/players/([^"/]+)"', blk)]
+        if len(anchors) < 2:
+            continue
+        players = []
+        for j, a in enumerate(anchors[:2]):
+            seg = blk[a.start(): anchors[j + 1].start() if j == 0 else len(blk)]
+            paste = re.search(r"vrpastes\.com/([A-Za-z0-9_-]+)", seg)
+            games = re.search(r'aria-label="(\d+) games?"', seg)
+            players.append({"name": a.group(1), "team": a.group(2), "slug": a.group(3),
+                            "paste": paste.group(1) if paste else None,
+                            "species": re.findall(r'<img[^>]*title="([^"]+)"', seg),
+                            "games": int(games.group(1)) if games else 0})
+        sets.append({"set": int(n), "players": players})
+    return week, stage, sets
+
+
+def fetch_worldcup():
+    idx = CACHE / "worldcup"
+    idx.mkdir(parents=True, exist_ok=True)
+    ticker = get(f"{WC}/matches").text
+    status = {}
+    for w, st, slug in re.findall(r'aria-label="Wk (\d+), (\w+):[^"]*"[^>]*href="/matches/([a-z0-9-]+)"', ticker):
+        status[slug] = st
+    for slug in set(re.findall(r'href="/matches/([a-z0-9-]+)"', ticker)):
+        status.setdefault(slug, "?")
+    for slug, st in sorted(status.items()):
+        f = idx / f"{slug}.json"
+        if f.exists() and json.loads(f.read_text()).get("status") == "Final":
+            continue
+        try:
+            week, stage, sets = wc_parse_match(get(f"{WC}/matches/{slug}").text)
+        except Exception as e:
+            print(f"  worldcup {slug}: {e!r}", file=sys.stderr)
+            continue
+        if week is None:
+            continue
+        f.write_text(json.dumps({"slug": slug, "status": st, "week": week, "stage": stage, "sets": sets}, ensure_ascii=False))
+        time.sleep(0.3)
+    # un evento por semana, con los sets terminados (al mejor de 3)
+    weeks = {}
+    for f in sorted(idx.glob("*.json")):
+        m = json.loads(f.read_text())
+        ev = weeks.setdefault(m["week"], {"teams": {}, "matches": []})
+        for st in m["sets"]:
+            a, b = st["players"]
+            if max(a["games"], b["games"]) < 2:
+                continue                      # set sin terminar
+            for p in (a, b):
+                if p["slug"] not in ev["teams"]:
+                    mons = wc_paste(p["paste"]) if p["paste"] else None
+                    if not mons:
+                        mons = [{"species": species_name(x), "item": None, "ability": None, "moves": []} for x in p["species"]]
+                    ev["teams"][p["slug"]] = {"name": p["name"], "country": p["team"], "record": [0, 0, 0],
+                                              "placing": None, "mons": mons}
+            win = 1 if a["games"] > b["games"] else 0
+            ev["matches"].append([a["slug"], b["slug"], win])
+            ev["teams"][a["slug"]]["record"][0 if win else 1] += 1
+            ev["teams"][b["slug"]]["record"][1 if win else 0] += 1
+    for w, ev in sorted(weeks.items()):
+        if not ev["matches"]:
+            continue
+        save({"source": "worldcup", "id": f"wc26-w{w}", "name": f"World Cup VGC 2026 · Semana {w}",
+              "date": (WC_START + dt.timedelta(weeks=w - 1)).isoformat(), "players": len(ev["teams"]),
+              "regulation": "M-D", "url": f"{WC}/matches", "teams": ev["teams"], "matches": ev["matches"]})
+        print(f"  worldcup semana {w}: {len(ev['teams'])} jugadores, {len(ev['matches'])} sets")
+
+
 if __name__ == "__main__":
     load_regs()
-    for name, fn in [("pokedata", fetch_pokedata), ("limitless", fetch_limitless), ("vrcircuit", fetch_vrcircuit),
+    for name, fn in [("pokedata", fetch_pokedata), ("limitless", fetch_limitless), ("vrcircuit", fetch_vrcircuit), ("worldcup", fetch_worldcup),
                      ("pokestats", fetch_pokestats), ("smogon", fetch_smogon)]:
         try:
             fn()
