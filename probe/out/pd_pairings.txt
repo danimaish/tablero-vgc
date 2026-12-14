@@ -1,0 +1,404 @@
+Javier Varela [ES]	Max Giuliano [DE]	W	3	1
+Javier Varela [ES]	Guillem López [ES]	W	6	2
+Javier Varela [ES]	Szymon Skiba [PL]	W	9	3
+Javier Varela [ES]	Richard Lehmann [DE]	W	12	4
+Javier Varela [ES]	Gabriele Karol Lopez [IT]	W	15	5
+Javier Varela [ES]	Michael Kelsch [DE]	L	15	6
+Javier Varela [ES]	Sebastian Liu Li [NL]	W	18	7
+Javier Varela [ES]	Francesco Pio Pero [IT]	W	21	8
+Javier Varela [ES]	Stefano De Maria [IT]	W	24	9
+Javier Varela [ES]	Jude Gerard Lee Wei Cong [SG]	L	24	10
+Javier Varela [ES]	Charalampos Frimas [GR]	W	27	11
+Javier Varela [ES]	Eduardo Cunha [PT]	W	30	12
+Javier Varela [ES]	Taran Birdee [UK]	W	33	13
+Javier Varela [ES]	Dennis Komen [DE]	W	36	14
+Javier Varela [ES]	Michael Kelsch [DE]	W	39	15
+Javier Varela [ES]	Jude Gerard Lee Wei Cong [SG]	W	42	16
+Jude Gerard Lee Wei Cong [SG]	Lech Krupa [PL]	W	3	1
+Jude Gerard Lee Wei Cong [SG]	Ralf Kaufmann [DE]	W	6	2
+Jude Gerard Lee Wei Cong [SG]	Alessandro Settimi [IT]	W	9	3
+Jude Gerard Lee Wei Cong [SG]	Eliott Oblinger [FR]	L	9	4
+Jude Gerard Lee Wei Cong [SG]	Damian Martin [AT]	W	12	5
+Jude Gerard Lee Wei Cong [SG]	Andrea Pagano [IT]	W	15	6
+Jude Gerard Lee Wei Cong [SG]	Aleksandra Ćwikiel [PL]	W	18	7
+Jude Gerard Lee Wei Cong [SG]	Pavel Paolone [IT]	W	21	8
+Jude Gerard Lee Wei Cong [SG]	Carlos Caño [ES]	W	24	9
+Jude Gerard Lee Wei Cong [SG]	Javier Varela [ES]	W	27	10
+Jude Gerard Lee Wei Cong [SG]	Naoya Takasago [UK]	W	30	11
+Jude Gerard Lee Wei Cong [SG]	Michael Kelsch [DE]	L	30	12
+Jude Gerard Lee Wei Cong [SG]	Francesco Pio Pero [IT]	W	33	13
+Jude Gerard Lee Wei Cong [SG]	Liam Chatterjee [DE]	W	36	14
+Jude Gerard Lee Wei Cong [SG]	Ko Tsukide [UK]	W	39	15
+Jude Gerard Lee Wei Cong [SG]	Javier Varela [ES]	L	39	16
+Michael Kelsch [DE]	Neil Kiritharan [UK]	W	3	1
+Michael Kelsch [DE]	George Foley [UK]	W	6	2
+Michael Kelsch [DE]	Luis Miguel Montesdeoca Martínez [ES]	W	9	3
+Michael Kelsch [DE]	Frithjof Haugwitz [DE]	W	12	4
+Michael Kelsch [DE]	Selahattin Sturm [DE]	W	15	5
+Michael Kelsch [DE]	Javier Varela [ES]	W	18	6
+Michael Kelsch [DE]	George Langford [UK]	W	21	7
+Michael Kelsch [DE]	Nikola Zirdum [LU]	W	24	8
+Michael Kelsch [DE]	Víctor Medina [ES]	W	27	9
+Michael Kelsch [DE]	Naoya Takasago [UK]	L	27	10
+Michael Kelsch [DE]	Amin Lehna [IT]	W	30	11
+Michael Kelsch [DE]	Jude Gerard Lee Wei Cong [SG]	W	33	12
+Michael Kelsch [DE]	BYE	W	36	13
+Michael Kelsch [DE]	Nikola Zirdum [LU]	W	39	14
+Michael Kelsch [DE]	Javier Varela [ES]	L	39	15
+Ko Tsukide [UK]	Rob Akershoek [NL]	L	0	1
+Ko Tsukide [UK]	Tomasz Kuliczkowski [PL]	W	3	2
+Ko Tsukide [UK]	Jorge Tabuyo [ES]	W	6	3
+Ko Tsukide [UK]	Kyle Tunis [NL]	W	9	4
+Ko Tsukide [UK]	Mathias Jensen [DK]	W	12	5
+Ko Tsukide [UK]	Jie Xuan Zheng [CA]	W	15	6
+Ko Tsukide [UK]	Frederik Nielsen [DK]	W	18	7
+Ko Tsukide [UK]	Alessandro Pietro Tucci [IT]	W	21	8
+Ko Tsukide [UK]	Naoya Takasago [UK]	L	21	9
+Ko Tsukide [UK]	Francesco Iozzia [IT]	W	24	10
+Ko Tsukide [UK]	Khaled Abusaada [ES]	W	27	11
+Ko Tsukide [UK]	Leonardo Bonanomi [IT]	W	30	12
+Ko Tsukide [UK]	Sebastian Liu Li [NL]	W	33	13
+Ko Tsukide [UK]	Alex Soto [ES]	W	36	14
+Ko Tsukide [UK]	Jude Gerard Lee Wei Cong [SG]	L	36	15
+Liam Chatterjee [DE]	Laura Schmenk [DE]	W	3	1
+Liam Chatterjee [DE]	Simon Schlütter [DE]	W	6	2
+Liam Chatterjee [DE]	Alessio Ferrara [IT]	W	9	3
+Liam Chatterjee [DE]	Hsuan-Chih Kuo [NL]	W	12	4
+Liam Chatterjee [DE]	Alberto Russo [IT]	W	15	5
+Liam Chatterjee [DE]	Francisco Martí [ES]	W	18	6
+Liam Chatterjee [DE]	Nikola Zirdum [LU]	L	18	7
+Liam Chatterjee [DE]	Jonne Veenstra [NL]	W	21	8
+Liam Chatterjee [DE]	Justin Cerioni [IT]	W	24	9
+Liam Chatterjee [DE]	Leonardo Bonanomi [IT]	W	27	10
+Liam Chatterjee [DE]	Marco Hemantha Kaludura Silva [IT]	W	30	11
+Liam Chatterjee [DE]	Amin Lehna [IT]	W	33	12
+Liam Chatterjee [DE]	BYE	W	36	13
+Liam Chatterjee [DE]	Jude Gerard Lee Wei Cong [SG]	L	36	14
+Nikola Zirdum [LU]	Benedikt Hensellek [AT]	W	3	1
+Nikola Zirdum [LU]	Alberto Díaz Robles [ES]	W	6	2
+Nikola Zirdum [LU]	Michał Młynarczyk [PL]	W	9	3
+Nikola Zirdum [LU]	Mattie Morgan [IE]	W	12	4
+Nikola Zirdum [LU]	Simone Tomaiuolo [IT]	W	15	5
+Nikola Zirdum [LU]	Justin Cerioni [IT]	W	18	6
+Nikola Zirdum [LU]	Liam Chatterjee [DE]	W	21	7
+Nikola Zirdum [LU]	Michael Kelsch [DE]	L	21	8
+Nikola Zirdum [LU]	Santiago Molina [ES]	W	24	9
+Nikola Zirdum [LU]	Lorenzo Colombo [IT]	L	24	10
+Nikola Zirdum [LU]	James Bostock [UK]	W	27	11
+Nikola Zirdum [LU]	Alberto Noguerol [ES]	W	30	12
+Nikola Zirdum [LU]	Flavio Del Pidio [IT]	W	33	13
+Nikola Zirdum [LU]	Michael Kelsch [DE]	L	33	14
+Dennis Komen [DE]	Francesco Magurno [IT]	W	3	1
+Dennis Komen [DE]	Sean Parsons [UK]	L	3	2
+Dennis Komen [DE]	Michele Perlini [IT]	W	6	3
+Dennis Komen [DE]	Cameron Hannan [UK]	L	6	4
+Dennis Komen [DE]	Angel Rodriguez Garcia [ES]	W	9	5
+Dennis Komen [DE]	Andrea Maiellaro [IT]	W	12	6
+Dennis Komen [DE]	Emilio Gallardo Ávila [ES]	W	15	7
+Dennis Komen [DE]	Juan Núñez Moreno [ES]	W	18	8
+Dennis Komen [DE]	Adria Rodriguez Pol [ES]	W	21	9
+Dennis Komen [DE]	Nicolo' Venturin [IT]	W	24	10
+Dennis Komen [DE]	Timo Florian [DE]	W	27	11
+Dennis Komen [DE]	Lorenzo Colombo [IT]	W	30	12
+Dennis Komen [DE]	Víctor Medina [ES]	W	33	13
+Dennis Komen [DE]	Javier Varela [ES]	L	33	14
+Alex Soto [ES]	Seby Harmston [UK]	W	3	1
+Alex Soto [ES]	Aaron Dülger [NL]	L	3	2
+Alex Soto [ES]	David Riley [SE]	L	3	3
+Alex Soto [ES]	Fabien Geeraert [DE]	W	6	4
+Alex Soto [ES]	Patrick Ponca [CH]	W	9	5
+Alex Soto [ES]	Ali Abdul Rehman [FI]	W	12	6
+Alex Soto [ES]	Adam Popławski [PL]	W	15	7
+Alex Soto [ES]	Hugo París Aguilar [ES]	W	18	8
+Alex Soto [ES]	Damir Kodzoman [DE]	W	21	9
+Alex Soto [ES]	Rahim Farzan [DE]	W	24	10
+Alex Soto [ES]	Rob Akershoek [NL]	W	27	11
+Alex Soto [ES]	Nikolaj Høj Nielsen [DK]	W	30	12
+Alex Soto [ES]	Naoya Takasago [UK]	W	33	13
+Alex Soto [ES]	Ko Tsukide [UK]	L	33	14
+Naoya Takasago [UK]	Frederick Altavilla [IT]	W	3	1
+Naoya Takasago [UK]	Klaus Bögl [DE]	W	6	2
+Naoya Takasago [UK]	Kapil Kiritharan [UK]	W	9	3
+Naoya Takasago [UK]	Stefano Bellatti [IT]	W	12	4
+Naoya Takasago [UK]	Frederik Nielsen [DK]	W	15	5
+Naoya Takasago [UK]	Alex Saltmarsh [UK]	W	18	6
+Naoya Takasago [UK]	Pavel Paolone [IT]	W	21	7
+Naoya Takasago [UK]	Lorenzo Colombo [IT]	W	24	8
+Naoya Takasago [UK]	Ko Tsukide [UK]	W	27	9
+Naoya Takasago [UK]	Michael Kelsch [DE]	W	30	10
+Naoya Takasago [UK]	Jude Gerard Lee Wei Cong [SG]	L	30	11
+Naoya Takasago [UK]	Víctor Medina [ES]	W	33	12
+Naoya Takasago [UK]	Alex Soto [ES]	L	33	13
+Víctor Medina [ES]	Lukas Oskarsson [SE]	W	3	1
+Víctor Medina [ES]	Roel Egberts [NL]	W	6	2
+Víctor Medina [ES]	Samuele Pierallini [IT]	W	9	3
+Víctor Medina [ES]	Federico Camporesi [IT]	W	12	4
+Víctor Medina [ES]	Marco Hemantha Kaludura Silva [IT]	W	15	5
+Víctor Medina [ES]	Hermann Krumrey [DE]	W	18	6
+Víctor Medina [ES]	Nils Dunlop [SE]	W	21	7
+Víctor Medina [ES]	Leonardo Bonanomi [IT]	W	24	8
+Víctor Medina [ES]	Michael Kelsch [DE]	L	24	9
+Víctor Medina [ES]	Nikolaj Høj Nielsen [DK]	W	27	10
+Víctor Medina [ES]	Lorenzo Colombo [IT]	W	30	11
+Víctor Medina [ES]	Naoya Takasago [UK]	L	30	12
+Víctor Medina [ES]	Dennis Komen [DE]	L	30	13
+Sebastian Liu Li [NL]	Jonathan Solarte [UK]	W	3	1
+Sebastian Liu Li [NL]	Fabian Kuhl [DE]	L	3	2
+Sebastian Liu Li [NL]	Neil Kiritharan [UK]	W	6	3
+Sebastian Liu Li [NL]	Joaquín Carlos Jurado Garzón [ES]	W	9	4
+Sebastian Liu Li [NL]	Jakub Kapała [PL]	W	12	5
+Sebastian Liu Li [NL]	Adrien Bonansea [CA]	W	15	6
+Sebastian Liu Li [NL]	Javier Varela [ES]	L	15	7
+Sebastian Liu Li [NL]	Roman Manukjan [DE]	W	18	8
+Sebastian Liu Li [NL]	Arthur Ehrecke [DE]	W	21	9
+Sebastian Liu Li [NL]	Ben Evans [UK]	W	24	10
+Sebastian Liu Li [NL]	Benji Clemente Barreda [ES]	W	27	11
+Sebastian Liu Li [NL]	Alejandro Iglesias [ES]	W	30	12
+Sebastian Liu Li [NL]	Ko Tsukide [UK]	L	30	13
+Flavio Del Pidio [IT]	Andrea Di Francesco [IT]	W	3	1
+Flavio Del Pidio [IT]	Henri Peters [DE]	W	6	2
+Flavio Del Pidio [IT]	Matteo Sodero [IT]	W	9	3
+Flavio Del Pidio [IT]	Eduardo Cunha [PT]	L	9	4
+Flavio Del Pidio [IT]	Cameron Hannan [UK]	W	12	5
+Flavio Del Pidio [IT]	David Barker [SE]	W	15	6
+Flavio Del Pidio [IT]	Davide Longobardi [IT]	W	18	7
+Flavio Del Pidio [IT]	Justin Cerioni [IT]	L	18	8
+Flavio Del Pidio [IT]	Mattie Morgan [IE]	W	21	9
+Flavio Del Pidio [IT]	Nils Dunlop [SE]	W	24	10
+Flavio Del Pidio [IT]	Oliver Gausden [UK]	W	27	11
+Flavio Del Pidio [IT]	Marco Hemantha Kaludura Silva [IT]	W	30	12
+Flavio Del Pidio [IT]	Nikola Zirdum [LU]	L	30	13
+Francesco Pio Pero [IT]	George Langford [UK]	L	0	1
+Francesco Pio Pero [IT]	Bartosz Wiśniewski [PL]	W	3	2
+Francesco Pio Pero [IT]	Davide Anzeloni Bignotti [IT]	W	6	3
+Francesco Pio Pero [IT]	Karl Akpovi [FR]	W	9	4
+Francesco Pio Pero [IT]	Paolo Livella [IT]	W	12	5
+Francesco Pio Pero [IT]	Enrico Ricci [IT]	W	15	6
+Francesco Pio Pero [IT]	Oliver Gausden [UK]	W	18	7
+Francesco Pio Pero [IT]	Javier Varela [ES]	L	18	8
+Francesco Pio Pero [IT]	Pavel Paolone [IT]	W	21	9
+Francesco Pio Pero [IT]	Minh Duc Invernizzi [IT]	W	24	10
+Francesco Pio Pero [IT]	Carlos Caño [ES]	W	27	11
+Francesco Pio Pero [IT]	Jonne Veenstra [NL]	W	30	12
+Francesco Pio Pero [IT]	Jude Gerard Lee Wei Cong [SG]	L	30	13
+Taran Birdee [UK]	David Pérez Bermejo [ES]	W	3	1
+Taran Birdee [UK]	Simone Sanvito [IT]	W	6	2
+Taran Birdee [UK]	Alberto Noguerol [ES]	W	9	3
+Taran Birdee [UK]	Fran Martínez Pérez [ES]	L	9	4
+Taran Birdee [UK]	Máximo Beas Martínez [ES]	L	9	5
+Taran Birdee [UK]	Davide Andreossi [IT]	W	12	6
+Taran Birdee [UK]	Bartłomiej Gołda [PL]	W	15	7
+Taran Birdee [UK]	Giovanni Piscitelli [IT]	W	18	8
+Taran Birdee [UK]	Mark Cotter [IE]	W	21	9
+Taran Birdee [UK]	Louis Fontvieille [FR]	W	24	10
+Taran Birdee [UK]	Alessandro Pietro Tucci [IT]	W	27	11
+Taran Birdee [UK]	Michał Kwiatkowski [PL]	W	30	12
+Taran Birdee [UK]	Javier Varela [ES]	L	30	13
+Lorenzo Colombo [IT]	Stefano Greppi [IT]	W	3	1
+Lorenzo Colombo [IT]	Lluc Cantón Lancho [ES]	W	6	2
+Lorenzo Colombo [IT]	Sara Munk [DK]	W	9	3
+Lorenzo Colombo [IT]	Sergio Pascual Pino [ES]	W	12	4
+Lorenzo Colombo [IT]	Eliott Oblinger [FR]	W	15	5
+Lorenzo Colombo [IT]	Frank Steven Benalcàzar Benalcàzar [IT]	W	18	6
+Lorenzo Colombo [IT]	Roi Gómez García [ES]	W	21	7
+Lorenzo Colombo [IT]	Naoya Takasago [UK]	L	21	8
+Lorenzo Colombo [IT]	Simone Sanvito [IT]	W	24	9
+Lorenzo Colombo [IT]	Nikola Zirdum [LU]	W	27	10
+Lorenzo Colombo [IT]	Víctor Medina [ES]	L	27	11
+Lorenzo Colombo [IT]	Dennis Komen [DE]	L	27	12
+Marco Hemantha Kaludura Silva [IT]	Sascha Eilts [DE]	W	3	1
+Marco Hemantha Kaludura Silva [IT]	Freddie Meah [UK]	W	6	2
+Marco Hemantha Kaludura Silva [IT]	Amin Lehna [IT]	W	9	3
+Marco Hemantha Kaludura Silva [IT]	Santiago Molina [ES]	W	12	4
+Marco Hemantha Kaludura Silva [IT]	Víctor Medina [ES]	L	12	5
+Marco Hemantha Kaludura Silva [IT]	Lennart Christe [DE]	W	15	6
+Marco Hemantha Kaludura Silva [IT]	David Cañete García [ES]	W	18	7
+Marco Hemantha Kaludura Silva [IT]	Daniele Kaygorodova [IT]	W	21	8
+Marco Hemantha Kaludura Silva [IT]	Gustav Hedegaard Lund [DK]	W	24	9
+Marco Hemantha Kaludura Silva [IT]	Michał Kwiatkowski [PL]	W	27	10
+Marco Hemantha Kaludura Silva [IT]	Liam Chatterjee [DE]	L	27	11
+Marco Hemantha Kaludura Silva [IT]	Flavio Del Pidio [IT]	L	27	12
+Leonardo Bonanomi [IT]	Donatella De Mena [IT]	W	3	1
+Leonardo Bonanomi [IT]	Leonardo Tedone [IT]	W	6	2
+Leonardo Bonanomi [IT]	Zain Zaman [UK]	W	9	3
+Leonardo Bonanomi [IT]	Lennart Christe [DE]	W	12	4
+Leonardo Bonanomi [IT]	Thierry Small [UK]	W	15	5
+Leonardo Bonanomi [IT]	Fabio Iudicello [IT]	W	18	6
+Leonardo Bonanomi [IT]	Michał Kwiatkowski [PL]	W	21	7
+Leonardo Bonanomi [IT]	Víctor Medina [ES]	L	21	8
+Leonardo Bonanomi [IT]	Hermann Krumrey [DE]	W	24	9
+Leonardo Bonanomi [IT]	Liam Chatterjee [DE]	L	24	10
+Leonardo Bonanomi [IT]	Simone Sanvito [IT]	W	27	11
+Leonardo Bonanomi [IT]	Ko Tsukide [UK]	L	27	12
+Alberto Noguerol [ES]	Alvaro Navarro Marin [ES]	W	3	1
+Alberto Noguerol [ES]	Hugo París Aguilar [ES]	W	6	2
+Alberto Noguerol [ES]	Taran Birdee [UK]	L	6	3
+Alberto Noguerol [ES]	Iago Fernández [ES]	W	9	4
+Alberto Noguerol [ES]	Filip Idczak [PL]	W	12	5
+Alberto Noguerol [ES]	Eliott Oblinger [FR]	W	15	6
+Alberto Noguerol [ES]	Justin Cerioni [IT]	L	15	7
+Alberto Noguerol [ES]	Adam Ibrahim [UK]	W	18	8
+Alberto Noguerol [ES]	Federico Masu [IT]	W	21	9
+Alberto Noguerol [ES]	Donald Smith [FI]	W	24	10
+Alberto Noguerol [ES]	George Langford [UK]	W	27	11
+Alberto Noguerol [ES]	Nikola Zirdum [LU]	L	27	12
+Jonne Veenstra [NL]	Simon Van der Borght [BE]	W	3	1
+Jonne Veenstra [NL]	Ignacio Marquez Albes [ES]	W	6	2
+Jonne Veenstra [NL]	Arthur Ehrecke [DE]	W	9	3
+Jonne Veenstra [NL]	Selahattin Sturm [DE]	L	9	4
+Jonne Veenstra [NL]	Alejandro Alegre [ES]	W	12	5
+Jonne Veenstra [NL]	Giovanni Piscitelli [IT]	W	15	6
+Jonne Veenstra [NL]	Federico Camporesi [IT]	W	18	7
+Jonne Veenstra [NL]	Liam Chatterjee [DE]	L	18	8
+Jonne Veenstra [NL]	Campbell Hodgins [UK]	W	21	9
+Jonne Veenstra [NL]	Davide Fazio [IT]	W	24	10
+Jonne Veenstra [NL]	Fabian Kuhl [DE]	W	27	11
+Jonne Veenstra [NL]	Francesco Pio Pero [IT]	L	27	12
+Fabian Kuhl [DE]	Nathan Rouby [FR]	W	3	1
+Fabian Kuhl [DE]	Sebastian Liu Li [NL]	W	6	2
+Fabian Kuhl [DE]	Hsuan-Chih Kuo [NL]	L	6	3
+Fabian Kuhl [DE]	Nicholas Hutchings [DK]	W	9	4
+Fabian Kuhl [DE]	Samuel Pereira [ES]	W	12	5
+Fabian Kuhl [DE]	Patryk Gawron [PL]	W	15	6
+Fabian Kuhl [DE]	Rahim Farzan [DE]	L	15	7
+Fabian Kuhl [DE]	Niklas Schurse [DE]	W	18	8
+Fabian Kuhl [DE]	Cristiano Rossi [IT]	W	21	9
+Fabian Kuhl [DE]	Francesco Magurno [IT]	W	24	10
+Fabian Kuhl [DE]	Jonne Veenstra [NL]	L	24	11
+Fabian Kuhl [DE]	George Langford [UK]	W	27	12
+Amin Lehna [IT]	Paavo Virmajoki [FI]	W	3	1
+Amin Lehna [IT]	Tim Kohlen [DE]	W	6	2
+Amin Lehna [IT]	Marco Hemantha Kaludura Silva [IT]	L	6	3
+Amin Lehna [IT]	Florian Niemann [DE]	W	9	4
+Amin Lehna [IT]	Markus Maaß [DE]	W	12	5
+Amin Lehna [IT]	Liam Westland [UK]	W	15	6
+Amin Lehna [IT]	Dominic Scheffler [DE]	W	18	7
+Amin Lehna [IT]	Adria Rodriguez Pol [ES]	W	21	8
+Amin Lehna [IT]	Nico Davide Cognetta [IT]	W	24	9
+Amin Lehna [IT]	Eduardo Cunha [PT]	W	27	10
+Amin Lehna [IT]	Michael Kelsch [DE]	L	27	11
+Amin Lehna [IT]	Liam Chatterjee [DE]	L	27	12
+Emanuele Briganti [IT]	Viktor Zibert [DE]	W	3	1
+Emanuele Briganti [IT]	David Riley [SE]	W	6	2
+Emanuele Briganti [IT]	Luca Collecorvino [IT]	W	9	3
+Emanuele Briganti [IT]	Max Doebeli [BE]	W	12	4
+Emanuele Briganti [IT]	Alex Saltmarsh [UK]	L	12	5
+Emanuele Briganti [IT]	Marcus Blixenkrone-Møller [DK]	W	15	6
+Emanuele Briganti [IT]	Nico Davide Cognetta [IT]	L	15	7
+Emanuele Briganti [IT]	Murray Henderson [UK]	W	18	8
+Emanuele Briganti [IT]	Jorgo Metaj [GR]	W	21	9
+Emanuele Briganti [IT]	Danilo Modugno [IT]	W	24	10
+Emanuele Briganti [IT]	Vikram Thiagarajan [UK]	L	24	11
+Emanuele Briganti [IT]	Sebastian Wnuczek [PL]	W	27	12
+Eduardo Cunha [PT]	Kerry Johnstone [UK]	W	3	1
+Eduardo Cunha [PT]	Tomasz Kuraś [PL]	W	6	2
+Eduardo Cunha [PT]	Alexander Ross [SE]	W	9	3
+Eduardo Cunha [PT]	Flavio Del Pidio [IT]	W	12	4
+Eduardo Cunha [PT]	Gia Long Hoang [DE]	W	15	5
+Eduardo Cunha [PT]	Michał Kwiatkowski [PL]	L	15	6
+Eduardo Cunha [PT]	Frank Steven Benalcàzar Benalcàzar [IT]	W	18	7
+Eduardo Cunha [PT]	Nicolò Lazzerini Denchi [IT]	W	21	8
+Eduardo Cunha [PT]	Nicolo' Venturin [IT]	W	24	9
+Eduardo Cunha [PT]	Amin Lehna [IT]	L	24	10
+Eduardo Cunha [PT]	Mateus De Moura Pimentel [NL]	W	27	11
+Eduardo Cunha [PT]	Javier Varela [ES]	L	27	12
+Federico Camporesi [IT]	Michał Chyra [PL]	W	3	1
+Federico Camporesi [IT]	Stian Margarites [NO]	W	6	2
+Federico Camporesi [IT]	Michał Dziurzyński [PL]	W	9	3
+Federico Camporesi [IT]	Víctor Medina [ES]	L	9	4
+Federico Camporesi [IT]	Pablo Sales [ES]	W	12	5
+Federico Camporesi [IT]	Charalampos Frimas [GR]	W	15	6
+Federico Camporesi [IT]	Jonne Veenstra [NL]	L	15	7
+Federico Camporesi [IT]	Mika Hommel [DE]	W	18	8
+Federico Camporesi [IT]	Juan Manuel Odriozola [ES]	W	21	9
+Federico Camporesi [IT]	James Bostock [UK]	L	21	10
+Federico Camporesi [IT]	Kapil Kiritharan [UK]	W	24	11
+Federico Camporesi [IT]	Donald Smith [FI]	W	27	12
+Simone Sanvito [IT]	Marcin Martinka [PL]	W	3	1
+Simone Sanvito [IT]	Taran Birdee [UK]	L	3	2
+Simone Sanvito [IT]	Kacper Bialik [PL]	W	6	3
+Simone Sanvito [IT]	Enrique Schwartz [ES]	W	9	4
+Simone Sanvito [IT]	Krystian Bachorski [PL]	W	12	5
+Simone Sanvito [IT]	Oliver Eskolin [FI]	W	15	6
+Simone Sanvito [IT]	Minh Duc Invernizzi [IT]	W	18	7
+Simone Sanvito [IT]	Mattie Morgan [IE]	W	21	8
+Simone Sanvito [IT]	Lorenzo Colombo [IT]	L	21	9
+Simone Sanvito [IT]	Gustav Hedegaard Lund [DK]	W	24	10
+Simone Sanvito [IT]	Leonardo Bonanomi [IT]	L	24	11
+Simone Sanvito [IT]	Máximo Beas Martínez [ES]	W	27	12
+Nikolaj Høj Nielsen [DK]	Alexander Kornmilch [DE]	W	3	1
+Nikolaj Høj Nielsen [DK]	Arian Herter [DE]	W	6	2
+Nikolaj Høj Nielsen [DK]	Davide Andreossi [IT]	W	9	3
+Nikolaj Høj Nielsen [DK]	Gabriele Karol Lopez [IT]	L	9	4
+Nikolaj Høj Nielsen [DK]	Carlos Cabal [ES]	W	12	5
+Nikolaj Høj Nielsen [DK]	Claudio Leone [IT]	W	15	6
+Nikolaj Høj Nielsen [DK]	Giuseppe Musicco [IT]	W	18	7
+Nikolaj Høj Nielsen [DK]	Pasquale Toscano [IT]	W	21	8
+Nikolaj Høj Nielsen [DK]	Iván Pérez [ES]	W	24	9
+Nikolaj Høj Nielsen [DK]	Víctor Medina [ES]	L	24	10
+Nikolaj Høj Nielsen [DK]	Graham Oxley [UK]	W	27	11
+Nikolaj Høj Nielsen [DK]	Alex Soto [ES]	L	27	12
+Oliver Gausden [UK]	Hendrik Gall [DE]	W	3	1
+Oliver Gausden [UK]	Marina Gomez [ES]	W	6	2
+Oliver Gausden [UK]	Salvatore Rega [IT]	L	6	3
+Oliver Gausden [UK]	Frank Cordova Centurion [DE]	W	9	4
+Oliver Gausden [UK]	Ryan Powney [IE]	W	12	5
+Oliver Gausden [UK]	Timo Florian [DE]	W	15	6
+Oliver Gausden [UK]	Francesco Pio Pero [IT]	L	15	7
+Oliver Gausden [UK]	Jorge Tabuyo [ES]	W	18	8
+Oliver Gausden [UK]	Gabriele Karol Lopez [IT]	W	21	9
+Oliver Gausden [UK]	Frederik Nielsen [DK]	W	24	10
+Oliver Gausden [UK]	Flavio Del Pidio [IT]	L	24	11
+Oliver Gausden [UK]	Graham Oxley [UK]	W	27	12
+Mattie Morgan [IE]	Marco Locatelli [IT]	W	3	1
+Mattie Morgan [IE]	Alexander Kampf [DE]	W	6	2
+Mattie Morgan [IE]	Lukas Neier [DE]	W	9	3
+Mattie Morgan [IE]	Nikola Zirdum [LU]	L	9	4
+Mattie Morgan [IE]	Freddie Meah [UK]	W	12	5
+Mattie Morgan [IE]	Jonas Nienhüser [DE]	W	15	6
+Mattie Morgan [IE]	Tom Rivett [UK]	W	18	7
+Mattie Morgan [IE]	Simone Sanvito [IT]	L	18	8
+Mattie Morgan [IE]	Flavio Del Pidio [IT]	L	18	9
+Mattie Morgan [IE]	Aleksandra Ćwikiel [PL]	W	21	10
+Mattie Morgan [IE]	Justin Cerioni [IT]	W	24	11
+Mattie Morgan [IE]	Louis Fontvieille [FR]	W	27	12
+Michał Kwiatkowski [PL]	Patrick Lotery [UK]	W	3	1
+Michał Kwiatkowski [PL]	Jaime González Bustos [ES]	W	6	2
+Michał Kwiatkowski [PL]	Mathias Jensen [DK]	W	9	3
+Michał Kwiatkowski [PL]	Florian Schäfer [DE]	W	12	4
+Michał Kwiatkowski [PL]	Luis Becerril Lajourdie [ES]	W	15	5
+Michał Kwiatkowski [PL]	Eduardo Cunha [PT]	W	18	6
+Michał Kwiatkowski [PL]	Leonardo Bonanomi [IT]	L	18	7
+Michał Kwiatkowski [PL]	Sergio Pascual Pino [ES]	W	21	8
+Michał Kwiatkowski [PL]	George Langford [UK]	W	24	9
+Michał Kwiatkowski [PL]	Marco Hemantha Kaludura Silva [IT]	L	24	10
+Michał Kwiatkowski [PL]	Sebastian Wnuczek [PL]	W	27	11
+Michał Kwiatkowski [PL]	Taran Birdee [UK]	L	27	12
+Gabriele Karol Lopez [IT]	Bradley Clifford [UK]	W	3	1
+Gabriele Karol Lopez [IT]	Harald Xerxes Kleinschrot Colomer [ES]	W	6	2
+Gabriele Karol Lopez [IT]	David Carrasco [ES]	W	9	3
+Gabriele Karol Lopez [IT]	Nikolaj Høj Nielsen [DK]	W	12	4
+Gabriele Karol Lopez [IT]	Javier Varela [ES]	L	12	5
+Gabriele Karol Lopez [IT]	Giuseppe Musicco [IT]	L	12	6
+Gabriele Karol Lopez [IT]	Rémy JAKOBS [FR]	W	15	7
+Gabriele Karol Lopez [IT]	Jose Alberto Ruiz [ES]	W	18	8
+Gabriele Karol Lopez [IT]	Oliver Gausden [UK]	L	18	9
+Gabriele Karol Lopez [IT]	Thomas Schultz [DE]	W	21	10
+Gabriele Karol Lopez [IT]	Louis Markl [DE]	W	24	11
+Gabriele Karol Lopez [IT]	Minh Duc Invernizzi [IT]	W	27	12
+Charalampos Frimas [GR]	Samuel Waite [UK]	W	3	1
+Charalampos Frimas [GR]	Xavier Vazquez Ripoll [ES]	W	6	2
+Charalampos Frimas [GR]	Héctor Sánchez [ES]	W	9	3
+Charalampos Frimas [GR]	Gustav Hedegaard Lund [DK]	W	12	4
+Charalampos Frimas [GR]	Davide Longobardi [IT]	L	12	5
+Charalampos Frimas [GR]	Federico Camporesi [IT]	L	12	6
+Charalampos Frimas [GR]	Yeray García [ES]	W	15	7
+Charalampos Frimas [GR]	Jan Dec [PL]	W	18	8
+Charalampos Frimas [GR]	Ralf Kaufmann [DE]	W	21	9
+Charalampos Frimas [GR]	Théotime Massaut [FR]	W	24	10
+Charalampos Frimas [GR]	Javier Varela [ES]	L	24	11
+Charalampos Frimas [GR]	Timo Florian [DE]	W	27	12
+Rahim Farzan [DE]	Matías Cordero Jordán [ES]	W	3	1
+Rahim Farzan [DE]	Thierry Small [UK]	L	3	2
+Rahim Farzan [DE]	Paavo Virmajoki [FI]	W	6	3
+Rahim Farzan [DE]	James Thomas [UK]	W

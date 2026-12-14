@@ -1,0 +1,1 @@
+{"code":0,"data":{"start_date":"2026-11-28","id":"1000090-0","name":"2027 Stuttgart Regional Championship","reg":"Champions Reg.M-C","players":982,"winner":"Koen van Cann","winner_nat":"NL"},"msg":"ok"}
