@@ -60,6 +60,9 @@ async function init() {
   document.querySelectorAll("#view button").forEach(b => b.onclick = () => { if (b.disabled) return; state.view = b.dataset.view; state.shown = 100; state.selected = null; state.sort = { key: "teams", asc: false }; render(); });
   $("#q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); state.shown = 100; render(); };
   $("#more").onclick = () => { state.shown += 200; render(); };
+  document.querySelectorAll("[data-trend]").forEach(b => b.onclick = () => {
+    state.sort = { key: "delta", asc: b.dataset.trend === "down" }; state.shown = 100; render();
+  });
   load();
 }
 
@@ -91,8 +94,8 @@ function columns() {
     { key: "teammates", label: "Compañeros más comunes" }, { key: "items", label: "Objetos" }];
   const c = [{ key: "rank", label: "#", n: true }, { key: "core", label: state.view === "pokemon" ? "Pokémon" : "Core" },
     { key: "teams", label: "Equipos", n: true }, { key: "usage", label: "Uso", n: true },
-    { key: "games", label: "Partidas", n: true }, { key: "winrate", label: "% victoria", n: true }];
-  if (state.view === "pokemon") c.push({ key: "items", label: "Objetos" });
+    { key: "games", label: "Partidas", n: true }, { key: "winrate", label: "% victoria", n: true },
+    { key: "trend", label: "Uso por semana" }, { key: "delta", label: "Δ uso", n: true }, { key: "sd", label: "Variación", n: true }];
   return c;
 }
 
@@ -121,7 +124,7 @@ function render() {
   const maxUsage = Math.max(...rows.map(r => r.usage || 0), 1);
   $("#tbl thead").innerHTML = "<tr>" + cols.map(c => `<th data-k="${c.key}" class="${c.n ? "n" : ""} ${key === c.key ? "sorted" + (asc ? " asc" : "") : ""}">${c.label}</th>`).join("") + "</tr>";
   $("#tbl thead").querySelectorAll("th").forEach(th => th.onclick = () => {
-    const k = th.dataset.k; if (k === "teammates" || k === "items") return;
+    const k = th.dataset.k; if (k === "teammates" || k === "items" || k === "trend") return;
     state.sort = { key: k, asc: state.sort.key === k ? !state.sort.asc : k === "core" || k === "rank" };
     render();
   });
@@ -136,6 +139,9 @@ function render() {
         case "games": return `<td class="n">${fmt(r.games)}</td>`;
         case "winrate": return `<td class="n wr ${wrClass(r.winrate)}">${pct(r.winrate)}</td>`;
         case "items": return `<td class="items">${(r.items || []).slice(0, 3).map(i => i[0]).join(", ")}</td>`;
+        case "trend": return `<td>${spark(r.weekly)}</td>`;
+        case "delta": return `<td class="n delta ${r.delta > 0 ? "up" : r.delta < 0 ? "down" : ""}">${r.delta == null ? "–" : (r.delta > 0 ? "▲ +" : r.delta < 0 ? "▼ " : "") + r.delta.toLocaleString("es-ES", { maximumFractionDigits: 2 })}</td>`;
+        case "sd": return `<td class="n">${r.sd == null ? "–" : r.sd.toLocaleString("es-ES", { maximumFractionDigits: 2 })}</td>`;
         case "teammates": return `<td>${mons((r.teammates || []).slice(0, 5).map(t => t[0]))}</td>`;
       }
     }).join("");
@@ -155,6 +161,23 @@ function render() {
   if (!state.selected) $("#detail").innerHTML = state.scope === "ladder"
     ? `<p class="hint">El ladder solo da uso y compañeros. El % de victoria y los matchups salen de los torneos.</p>`
     : `<p class="hint">Pulsa una fila para ver contra qué gana y contra qué pierde.</p>`;
+}
+
+function spark(series) {
+  if (!series || series.length < 2) return "";
+  const W = 90, H = 26, us = series.map(s => s[0]), lo = Math.min(...us), hi = Math.max(...us), span = hi - lo || 1;
+  const y = u => hi === lo ? H / 2 : H - 3 - (H - 6) * (u - lo) / span;
+  const pts = us.map((u, i) => `${(i * W / (us.length - 1)).toFixed(1)},${y(u).toFixed(1)}`).join(" ");
+  const last = pts.split(" ").pop().split(",");
+  return `<svg class="spark" width="${W}" height="${H}" viewBox="0 -2 ${W} ${H + 2}"><polyline points="${pts}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.5"/></svg>`;
+}
+
+function weeklyHTML(r) {
+  if (!r.weekly || !summary.weeks) return "";
+  const lab = w => new Date(w + "T00:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+  return `<div><h4>Por semana</h4><table class="wk"><thead><tr><th>Semana del</th><th class="n">Uso</th><th class="n">% victoria</th><th class="n">Equipos totales</th></tr></thead><tbody>` +
+    summary.weeks.map((w, i) => `<tr><td>${lab(w)}</td><td class="n">${pct(r.weekly[i][0])}</td><td class="n wr ${wrClass(r.weekly[i][1])}">${pct(r.weekly[i][1])}</td><td class="n">${fmt(summary.week_teams[i])}</td></tr>`).join("") +
+    `</tbody></table></div>`;
 }
 
 function setsHTML(r) {
@@ -179,7 +202,7 @@ function renderKpis() {
     return;
   }
   const s = summary;
-  $("#kpis").innerHTML = kpi(fmt(s.events.length), "torneos") + kpi(fmt(s.teams), "equipos") + kpi(fmt(s.matches), "partidas con rival conocido") + kpi(fmt(s.pokemon.length), "Pokémon distintos");
+  $("#kpis").innerHTML = kpi(fmt(s.events.length), "torneos") + kpi(fmt(s.teams), "equipos") + kpi(fmt(s.matches), "partidas con rival conocido") + kpi(fmt(s.pokemon.length), "Pokémon distintos") + kpi(fmt((s.weeks || []).length), "semanas con datos");
   if (s.matches === 0) {
     n.hidden = false;
     n.textContent = `De ${s.regulation} todavía hay pocos datos y ningún torneo con rondas. El % de victoria sale del récord final de cada equipo, y los matchups aparecerán cuando haya torneos con rondas (por ejemplo, Birmingham).`;
@@ -207,7 +230,7 @@ async function select(k, row) {
   $("#detail").innerHTML = `<p class="hint">Cargando…</p>`;
   try { shardCache[url] = shardCache[url] || await getJSON(url); } catch { shardCache[url] = {}; }
   const m = shardCache[url][k];
-  let html = `<h3>${mons(row.core)}</h3><p class="meta">${fmt(row.teams)} equipos · ${pct(row.usage)} de uso · ${pct(row.winrate)} de victorias en ${fmt(row.w + row.l + row.t)} partidas</p>`;
+  let html = `<h3>${mons(row.core)}</h3><p class="meta">${fmt(row.teams)} equipos · ${pct(row.usage)} de uso · ${pct(row.winrate)} de victorias en ${fmt(row.w + row.l + row.t)} partidas</p>` + weeklyHTML(row).replace("<div>", '<div class="wkbox">');
   if (!m) {
     const few = row.teams < (summary.min_teams_mu || 5);
     $("#detail").innerHTML = html + `<p class="hint">${few

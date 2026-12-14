@@ -77,8 +77,13 @@ def team_cores(mons):
             list(itertools.combinations(names, 4)))
 
 
+def week_of(date):
+    d = dt.date.fromisoformat(date)
+    return (d - dt.timedelta(days=d.weekday())).isoformat()     # lunes de esa semana
+
+
 def new_row():
-    return {"teams": 0, "w": 0, "l": 0, "t": 0, "items": collections.Counter(),
+    return {"wk": collections.defaultdict(lambda: [0, 0, 0, 0]), "teams": 0, "w": 0, "l": 0, "t": 0, "items": collections.Counter(),
             "moves": collections.Counter(), "abilities": collections.Counter()}
 
 
@@ -86,9 +91,11 @@ def build(reg, events):
     evs = [e for e in events if e.get("regulation") == reg]
     rows = {n: collections.defaultdict(new_row) for n in (1, 2, 3, 4)}
     n_teams = 0
+    week_teams = collections.Counter()
     event_feats = []
     for e in evs:
         feats = {}
+        wk = week_of(e["date"])
         for pid, t in e["teams"].items():
             if len(t["mons"]) < 4:
                 continue
@@ -97,6 +104,7 @@ def build(reg, events):
             feats[pid] = {"singles": singles, "by_size": by_size,
                           "keys": singles + by_size[2] + by_size[3] + by_size[4]}
             n_teams += 1
+            week_teams[wk] += 1
             w, l, ti = t["record"]
             for size, cores in ((1, [(s,) for s in singles]), (2, pairs), (3, trios), (4, quads)):
                 for c in cores:
@@ -105,6 +113,11 @@ def build(reg, events):
                     r["w"] += w
                     r["l"] += l
                     r["t"] += ti
+                    x = r["wk"][wk]
+                    x[0] += 1
+                    x[1] += w
+                    x[2] += l
+                    x[3] += ti
             for m in t["mons"]:
                 r = rows[1][(m["species"],)]
                 if m.get("item"):
@@ -145,6 +158,24 @@ def build(reg, events):
                         x[1] += win
                         x[2] += tie
 
+    weeks = sorted(week_teams)
+
+    def weekly(r):
+        # por semana: [uso %, % victoria] (None si esa semana no se usó)
+        out = []
+        for wkk in weeks:
+            tm, w, l, t = r["wk"].get(wkk, (0, 0, 0, 0))
+            g = w + l + t
+            out.append([round(100 * tm / week_teams[wkk], 2), round(100 * (w + t / 2) / g, 1) if g else None])
+        return out
+
+    def trend(series):
+        us = [u for u, _ in series]
+        delta = round(us[-1] - us[-2], 2) if len(us) >= 2 else None
+        mean = sum(us) / len(us) if us else 0
+        sd = round((sum((u - mean) ** 2 for u in us) / len(us)) ** 0.5, 2) if len(us) >= 2 else None
+        return delta, sd
+
     def table(size):
         out = []
         for c, r in rows[size].items():
@@ -152,6 +183,8 @@ def build(reg, events):
             row = {"core": list(c), "teams": r["teams"], "usage": round(100 * r["teams"] / max(n_teams, 1), 2),
                    "w": r["w"], "l": r["l"], "t": r["t"],
                    "winrate": round(100 * (r["w"] + 0.5 * r["t"]) / g, 1) if g else None}
+            row["weekly"] = weekly(r)
+            row["delta"], row["sd"] = trend(row["weekly"])
             if size == 1:
                 n = max(r["teams"], 1)
                 share = lambda cnt, k: [[spelled(x), round(100 * c / n, 1)] for x, c in cnt.most_common(k)]
@@ -167,6 +200,7 @@ def build(reg, events):
     for old in (d / "m").glob("*.json"):
         old.unlink()
     summary = {
+        "weeks": weeks, "week_teams": [week_teams[w] for w in weeks],
         "regulation": reg, "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "teams": n_teams, "matches": n_matches, "min_teams_mu": MIN_TEAMS_MU, "shards": N_SHARDS,
         "events": sorted(({"name": e["name"], "date": e["date"], "players": e["players"], "source": e["source"],
