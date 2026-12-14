@@ -1,0 +1,1752 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+        <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="Content-Language" content="en_US" />
+    <meta name="google" content="notranslate" />
+
+    <!-- favicon -->
+    <link rel="shortcut icon" href="/static/favicon.ico">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    
+    <!-- Custom CSS -->
+    <link href="/static/css/rk9gg-v20240908.css" rel="stylesheet">
+    <link href="/static/css/palette_rk9_14.css" rel="stylesheet">
+    <link href="/static/css/rk9gg.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <!-- version 7 -->
+    <script src="https://kit.fontawesome.com/8c12879507.js" crossorigin="anonymous"></script>
+
+    <!-- Optional JavaScript -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.14.1/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js" integrity="sha384-+sLIOodYLS7CIrQpBjl+C7nPvqq+FbNUBDunl/OZv93DB7Ln/533i8e/mZXLi/P+" crossorigin="anonymous"></script>
+    <script src="/static/js/js.cookie-2.2.1.min.js"></script>
+    <script src="/static/js/htmx.min.js"></script>
+    <script src="/static/js/hyperscript.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+
+    <title>Team list for: ★Ren~ - RK9</title>
+    
+<link href="/static/css/decklist.css" rel="stylesheet">
+<style>
+    img.sprite {
+        width: 120px;
+        height: 100px;
+        object-fit: cover;
+    }
+    div.pokemon {
+        border: 5px solid white;
+    }
+    .bg-light-green-50 {
+        background-color: #f1f8e9;
+    }
+    div.featherlight-content {
+        background: #545454 !important;
+    }
+</style>
+
+
+    <!-- Common Firebase JS -->
+<script src="https://www.gstatic.com/firebasejs/11.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.4.0/firebase-analytics-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.4.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.4.0/firebase-auth-compat.js"></script>
+<script src="/firebase/firebase-login.js"></script>
+<script src="/static/js/firebase-presence.js?20250201"></script>
+<script>
+$(function() {
+    firebase.auth().onAuthStateChanged(function(user) {
+        window.user = user;
+        if (user) {
+            if (!Cookies.get('token')) {
+                // Wait for the cookie to actually be set BEFORE reloading
+                user.getIdToken().then(function(token) {
+                    Cookies.set('token', token, { domain: '.rk9.gg', sameSite: 'lax', path: '/', expires: 1/24 });
+                    if (window.location.pathname !== "/login") {
+                        location.reload();
+                    }
+                });
+            }
+
+            present(user);
+        } else {
+            // Clean up listener if user is signed out
+            if (window.presenceConnectedRef) {
+                window.presenceConnectedRef.off();
+                window.presenceConnectedRef = null;
+            }
+        }
+    });
+
+    firebase.auth().onIdTokenChanged(function(user) {
+        if (user) {
+            user.getIdToken().then(function(token) {
+                if (token !== Cookies.get('token')) {
+                    Cookies.set('token', token, { domain: '.rk9.gg', sameSite: 'lax', path: '/', expires: 1/24 });
+                }
+            });
+        }
+    });
+
+    $("a.logout").on("click", function(event) {
+        event.preventDefault();
+        var href = $(this).attr("href") || "/";
+        if (confirm("Are you sure you want to sign out?")) {
+            var currentUser = firebase.auth().currentUser;
+            if (window.presenceConnectedRef) {
+                window.presenceConnectedRef.off();
+                window.presenceConnectedRef = null;
+            }
+            // Mark user offline cleanly before signing out
+            var signOutPromise = currentUser
+                ? firebase.database().ref('/status/' + currentUser.uid).set({
+                    state: 'offline',
+                    last_changed: firebase.database.ServerValue.TIMESTAMP
+                }).catch(function() {})
+                : Promise.resolve();
+
+            signOutPromise.then(function() {
+                Cookies.remove('token', { domain: '.rk9.gg', sameSite: 'lax', path: '/' });
+                Cookies.remove('token', { sameSite: 'lax', path: '/' });
+                return firebase.auth().signOut();
+            }).then(function() {
+                window.location.href = href;
+            });
+        }
+    });
+
+    // Safely check/refresh the auth cookie when returning to an idle tab (without re-binding RTDB listeners)
+    window.addEventListener('focus', function() {
+        var currentUser = firebase.auth().currentUser;
+        if (currentUser) {
+            currentUser.getIdToken().then(function(token) {
+                if (token !== Cookies.get('token')) {
+                    Cookies.set('token', token, { domain: '.rk9.gg', sameSite: 'lax', path: '/', expires: 1/24 });
+                }
+            });
+        }
+    });
+});
+</script>
+<!-- End Common Firebase JS -->
+
+    
+<link href="/static/css/featherlight.min.css" type="text/css" rel="stylesheet" />
+<script src="/static/js/featherlight.min.js" type="text/javascript" charset="utf-8"></script>
+<script>
+function imgError(image) {
+    image.onerror = "";
+    image.src = "https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/000_000.png";
+    return true
+}
+
+$(document).ready(function() {
+    $("button.translate").on('click', function() {
+        var lang = $(this).text();
+        $("div.translation").hide();
+        $("button.translate").removeClass('btn-warning');
+        $(".translation.lang-" + lang).show();
+        $(this).addClass('btn-warning');
+    });
+    
+    
+    
+    $("button.translate#button-EN").click();
+    
+    
+    $.featherlight.defaults.closeOnClick = 'anywhere';
+});
+</script>
+
+
+</head>
+
+<body style="padding-top: 70px;">
+    
+<style>
+    .dropdown-item:hover, .dropdown-item:focus {
+        background-color: #E67635;  /* palette 14 - orange-400 */
+    }
+    .dropdown-item.active, .dropdown-item:active {
+        background-color: #E67635;  /* palette 14 - orange-400 */
+    }
+    .navbar-dark .navbar-nav .nav-link {
+        color: rgba(247, 247, 247, 0.9);
+    }
+    .navbar-dark .navbar-nav .nav-link:hover, .navbar-dark .navbar-nav .nav-link:focus {
+        color: rgba(255, 255, 255);
+    }
+    .navbar-dark .navbar-nav .nav-link.disabled {
+        color: rgba(247, 247, 247, 0.35);
+    }
+    .navbar-dark .navbar-toggler {
+        color: rgba(247, 247, 247, 0.9);
+        border-color: rgba(247, 247, 247, 0.5);
+    }
+    .navbar-dark .navbar-text {
+    color: rgba(247, 247, 247, 0.9);
+    }
+</style>
+
+
+    <!-- navbar with RK9 logo -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top flex-md-nowrap p-0 shadow" style="margin-bottom: 15px;">
+        <a class="navbar-rk9gg nav-link col-md-3 col-lg-2 mr-0 px-3" style="color: #F7F7F7;" href="/">
+            <img src="/static/images/rk9_logo_grey-050.png" class="ml-3" width="120" height="auto" alt=""> 
+        </a>
+        <!--  -->
+        <button class="navbar-toggler position-absolute" type="button" data-toggle="collapse" data-target="#navbarTop" aria-controls="navbarTop" aria-expanded="false" aria-label="Toggle navigation">
+            <span><i class="far fa-chevron-double-down pt-1"></i></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarTop">
+        
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item dropdown mr-4">
+                    <a class="nav-link dropdown-toggle" href="#" id="tournamentsDropdown" role="button" data-toggle="dropdown" aria-expanded="false">Events &<br>Tournaments</a>
+                    <div class="dropdown-menu bg-primary" aria-labelledby="tournamentsDropdown">
+                        <a class="dropdown-item grey-050" href="/events/pokemon">Pokémon Events</a>
+                        <a class="dropdown-item grey-050" href="/tournaments">Upcoming Tournaments</a>
+                    </div>
+                </li>
+                <li class="nav-item mr-4">
+                    
+                </li>
+                <li class="nav-item mr-4">
+                    <a class="nav-link" href="/organizer">Organizer<br>Dashboard</a>
+                </li>
+            </ul>
+            
+            
+            <div class="mt-0 mb-3">
+                <select id="lang" name="lang" disabled>
+                    <option value="en" selected>English</option>
+                </select>
+            </div>
+            
+            
+            <ul class="navbar-nav ml-5 mr-4">
+                <li class="nav-item text-nowrap text-right" style="padding-top: .25rem;">
+                    
+                    <a class="nav-link login" href="/login">Sign in</a>
+                    
+                </li>
+            </ul>
+            
+        </div>
+    </nav>
+
+<script>
+$('#lang').on('change', function() {
+    var lang = $(this).val();
+    window.location.href = "?lang=" + lang;
+});
+</script>
+
+    
+<div id="content">
+    <div class="container-fluid">
+
+        <div class="d-flex justify-content-end flex-wrap flex-md-nowrap align-items-center pt-4 px-3">
+            <h4 class="mb-0">2027 Gdansk Pokémon VGC Regional Championships</h4>
+        </div>
+
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-2 px-3">
+            
+                <h3>Team list for: <b>★Ren~</b></h3>
+            
+            <h5 class="my-0 px-3">2026-10-31 at 08:30<br><small><span class="badge badge-light">Time zone: Europe/Warsaw CET</span></small></h5>
+        </div>
+
+        <div class="pt-2 px-3">
+            <h6>Translate to:<br>
+            
+            
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-EN">EN</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-FR">FR</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-IT">IT</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-DE">DE</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-ES">ES</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-LA">LA</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-JP">JP</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-KO">KO</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-SC">SC</button>
+                
+                    <button class="btn btn-sm btn-secondary translate" id="button-TC">TC</button>
+                
+            
+            </h6>
+        </div>
+
+        
+        
+        
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-EN" id="lang-EN">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Delphox
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>EN</b> <br>
+                            
+                            <b>Ability:</b> Blaze &nbsp;&nbsp; 
+                            <b>Held Item:</b> Delphoxite<br>
+                            
+                            <b>Stat Alignment:</b> Timid<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Heat Wave</span>
+                            <span class="badge">Psyshock</span>
+                            <span class="badge">Nasty Plot</span>
+                            <span class="badge">Protect</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Incineroar
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>EN</b> <br>
+                            
+                            <b>Ability:</b> Intimidate &nbsp;&nbsp; 
+                            <b>Held Item:</b> Sitrus Berry<br>
+                            
+                            <b>Stat Alignment:</b> Careful<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Fake Out</span>
+                            <span class="badge">Flare Blitz</span>
+                            <span class="badge">Snarl</span>
+                            <span class="badge">Parting Shot</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Floette [Eternal Flower]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>EN</b> <br>
+                            
+                            <b>Ability:</b> Flower Veil &nbsp;&nbsp; 
+                            <b>Held Item:</b> Floettite<br>
+                            
+                            <b>Stat Alignment:</b> Modest<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Moonblast</span>
+                            <span class="badge">Draining Kiss</span>
+                            <span class="badge">Calm Mind</span>
+                            <span class="badge">Protect</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Kingambit
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>EN</b> <br>
+                            
+                            <b>Ability:</b> Defiant &nbsp;&nbsp; 
+                            <b>Held Item:</b> Life Orb<br>
+                            
+                            <b>Stat Alignment:</b> Adamant<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Kowtow Cleave</span>
+                            <span class="badge">Sucker Punch</span>
+                            <span class="badge">Swords Dance</span>
+                            <span class="badge">Protect</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Sinistcha [Unremarkable Form]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>EN</b> <br>
+                            
+                            <b>Ability:</b> Hospitality &nbsp;&nbsp; 
+                            <b>Held Item:</b> Occa Berry<br>
+                            
+                            <b>Stat Alignment:</b> Bold<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Matcha Gotcha</span>
+                            <span class="badge">Rage Powder</span>
+                            <span class="badge">Trick Room</span>
+                            <span class="badge">Protect</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Sneasler
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>EN</b> <br>
+                            
+                            <b>Ability:</b> Poison Touch &nbsp;&nbsp; 
+                            <b>Held Item:</b> Focus Sash<br>
+                            
+                            <b>Stat Alignment:</b> Jolly<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Fake Out</span>
+                            <span class="badge">Poison Jab</span>
+                            <span class="badge">Close Combat</span>
+                            <span class="badge">Quick Guard</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-FR" id="lang-FR">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Goupelin
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>FR</b> <br>
+                            
+                            <b>Ability:</b> Brasier &nbsp;&nbsp; 
+                            <b>Held Item:</b> Goupelinite<br>
+                            
+                            <b>Stat Alignment:</b> Timide<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Canicule</span>
+                            <span class="badge">Choc Psy</span>
+                            <span class="badge">Machination</span>
+                            <span class="badge">Abri</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Félinferno
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>FR</b> <br>
+                            
+                            <b>Ability:</b> Intimidation &nbsp;&nbsp; 
+                            <b>Held Item:</b> Baie Sitrus<br>
+                            
+                            <b>Stat Alignment:</b> Prudent<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Bluff</span>
+                            <span class="badge">Boutefeu</span>
+                            <span class="badge">Aboiement</span>
+                            <span class="badge">Dernier Mot</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Floette [Eternal Flower*]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>FR</b> <br>
+                            
+                            <b>Ability:</b> Flora-Voile &nbsp;&nbsp; 
+                            <b>Held Item:</b> Floettite<br>
+                            
+                            <b>Stat Alignment:</b> Modeste<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Pouvoir Lunaire</span>
+                            <span class="badge">Vampibaiser</span>
+                            <span class="badge">Plénitude</span>
+                            <span class="badge">Abri</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Scalpereur
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>FR</b> <br>
+                            
+                            <b>Ability:</b> Acharné &nbsp;&nbsp; 
+                            <b>Held Item:</b> Orbe Vie<br>
+                            
+                            <b>Stat Alignment:</b> Rigide<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Génusection</span>
+                            <span class="badge">Coup Bas</span>
+                            <span class="badge">Danse Lames</span>
+                            <span class="badge">Abri</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Théffroyable [Forme Médiocre]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>FR</b> <br>
+                            
+                            <b>Ability:</b> Aux Petits Soins &nbsp;&nbsp; 
+                            <b>Held Item:</b> Baie Chocco<br>
+                            
+                            <b>Stat Alignment:</b> Assuré<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Mortier Matcha</span>
+                            <span class="badge">Poudre Fureur</span>
+                            <span class="badge">Distorsion</span>
+                            <span class="badge">Abri</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Farfurex
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>FR</b> <br>
+                            
+                            <b>Ability:</b> Toxitouche &nbsp;&nbsp; 
+                            <b>Held Item:</b> Ceinture Force<br>
+                            
+                            <b>Stat Alignment:</b> Jovial<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Bluff</span>
+                            <span class="badge">Direct Toxik</span>
+                            <span class="badge">Close Combat</span>
+                            <span class="badge">Prévention</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-IT" id="lang-IT">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Delphox
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>IT</b> <br>
+                            
+                            <b>Ability:</b> Aiutofuoco &nbsp;&nbsp; 
+                            <b>Held Item:</b> Delphoxite<br>
+                            
+                            <b>Stat Alignment:</b> Timida<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Ondacalda</span>
+                            <span class="badge">Psicoshock</span>
+                            <span class="badge">Congiura</span>
+                            <span class="badge">Protezione</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Incineroar
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>IT</b> <br>
+                            
+                            <b>Ability:</b> Prepotenza &nbsp;&nbsp; 
+                            <b>Held Item:</b> Baccacedro<br>
+                            
+                            <b>Stat Alignment:</b> Cauta<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Bruciapelo</span>
+                            <span class="badge">Fuococarica</span>
+                            <span class="badge">Urlorabbia</span>
+                            <span class="badge">Monito</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Floette [Eternal Flower*]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>IT</b> <br>
+                            
+                            <b>Ability:</b> Fiorvelo &nbsp;&nbsp; 
+                            <b>Held Item:</b> Floettite<br>
+                            
+                            <b>Stat Alignment:</b> Modesta<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Forza Lunare</span>
+                            <span class="badge">Assorbibacio</span>
+                            <span class="badge">Calmamente</span>
+                            <span class="badge">Protezione</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Kingambit
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>IT</b> <br>
+                            
+                            <b>Ability:</b> Agonismo &nbsp;&nbsp; 
+                            <b>Held Item:</b> Assorbisfera<br>
+                            
+                            <b>Stat Alignment:</b> Decisa<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Genufendente</span>
+                            <span class="badge">Sbigoattacco</span>
+                            <span class="badge">Danzaspada</span>
+                            <span class="badge">Protezione</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Sinistcha [Forma Dozzinale]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>IT</b> <br>
+                            
+                            <b>Ability:</b> Ospitalità &nbsp;&nbsp; 
+                            <b>Held Item:</b> Baccacao<br>
+                            
+                            <b>Stat Alignment:</b> Sicura<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Spruzzatè</span>
+                            <span class="badge">Polverabbia</span>
+                            <span class="badge">Distortozona</span>
+                            <span class="badge">Protezione</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Sneasler
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>IT</b> <br>
+                            
+                            <b>Ability:</b> Velentocco &nbsp;&nbsp; 
+                            <b>Held Item:</b> Focalnastro<br>
+                            
+                            <b>Stat Alignment:</b> Allegra<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Bruciapelo</span>
+                            <span class="badge">Velenpuntura</span>
+                            <span class="badge">Zuffa</span>
+                            <span class="badge">Anticipo</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-DE" id="lang-DE">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Fennexis
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>DE</b> <br>
+                            
+                            <b>Ability:</b> Großbrand &nbsp;&nbsp; 
+                            <b>Held Item:</b> Fennexisnit<br>
+                            
+                            <b>Stat Alignment:</b> Scheu<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Hitzewelle</span>
+                            <span class="badge">Psychoschock</span>
+                            <span class="badge">Ränkeschmied</span>
+                            <span class="badge">Schutzschild</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Fuegro
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>DE</b> <br>
+                            
+                            <b>Ability:</b> Bedroher &nbsp;&nbsp; 
+                            <b>Held Item:</b> Tsitrubeere<br>
+                            
+                            <b>Stat Alignment:</b> Sacht<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Mogelhieb</span>
+                            <span class="badge">Flammenblitz</span>
+                            <span class="badge">Standpauke</span>
+                            <span class="badge">Abgangstirade</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Floette [Eternal Flower*]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>DE</b> <br>
+                            
+                            <b>Ability:</b> Blütenhülle &nbsp;&nbsp; 
+                            <b>Held Item:</b> Floetteonit<br>
+                            
+                            <b>Stat Alignment:</b> Mäßig<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Mondgewalt</span>
+                            <span class="badge">Diebeskuss</span>
+                            <span class="badge">Gedankengut</span>
+                            <span class="badge">Schutzschild</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Gladimperio
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>DE</b> <br>
+                            
+                            <b>Ability:</b> Siegeswille &nbsp;&nbsp; 
+                            <b>Held Item:</b> Leben-Orb<br>
+                            
+                            <b>Stat Alignment:</b> Hart<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Kniefallspalter</span>
+                            <span class="badge">Tiefschlag</span>
+                            <span class="badge">Schwerttanz</span>
+                            <span class="badge">Schutzschild</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Fatalitcha [Simple Form]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>DE</b> <br>
+                            
+                            <b>Ability:</b> Gastlichkeit &nbsp;&nbsp; 
+                            <b>Held Item:</b> Koakobeere<br>
+                            
+                            <b>Stat Alignment:</b> Kühn<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Quirlschuss</span>
+                            <span class="badge">Wutpulver</span>
+                            <span class="badge">Bizarroraum</span>
+                            <span class="badge">Schutzschild</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Snieboss
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>DE</b> <br>
+                            
+                            <b>Ability:</b> Giftgriff &nbsp;&nbsp; 
+                            <b>Held Item:</b> Fokusgurt<br>
+                            
+                            <b>Stat Alignment:</b> Froh<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Mogelhieb</span>
+                            <span class="badge">Gifthieb</span>
+                            <span class="badge">Nahkampf</span>
+                            <span class="badge">Rapidschutz</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-ES" id="lang-ES">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Delphox
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>ES</b> <br>
+                            
+                            <b>Ability:</b> Mar Llamas &nbsp;&nbsp; 
+                            <b>Held Item:</b> Delphoxita<br>
+                            
+                            <b>Stat Alignment:</b> Miedosa<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Onda Ígnea</span>
+                            <span class="badge">Psicocarga</span>
+                            <span class="badge">Maquinación</span>
+                            <span class="badge">Protección</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Incineroar
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>ES</b> <br>
+                            
+                            <b>Ability:</b> Intimidación &nbsp;&nbsp; 
+                            <b>Held Item:</b> Baya Zidra<br>
+                            
+                            <b>Stat Alignment:</b> Cauta<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Sorpresa</span>
+                            <span class="badge">Envite Ígneo</span>
+                            <span class="badge">Alarido</span>
+                            <span class="badge">Última Palabra</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Floette [Eternal Flower*]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>ES</b> <br>
+                            
+                            <b>Ability:</b> Velo Flor &nbsp;&nbsp; 
+                            <b>Held Item:</b> Floettita<br>
+                            
+                            <b>Stat Alignment:</b> Modesta<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Fuerza Lunar</span>
+                            <span class="badge">Beso Drenaje</span>
+                            <span class="badge">Paz Mental</span>
+                            <span class="badge">Protección</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Kingambit
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>ES</b> <br>
+                            
+                            <b>Ability:</b> Competitivo &nbsp;&nbsp; 
+                            <b>Held Item:</b> Vidasfera<br>
+                            
+                            <b>Stat Alignment:</b> Firme<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Genufendiente</span>
+                            <span class="badge">Golpe Bajo</span>
+                            <span class="badge">Danza Espada</span>
+                            <span class="badge">Protección</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Sinistcha [Forma Mediocre]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>ES</b> <br>
+                            
+                            <b>Ability:</b> Hospitalidad &nbsp;&nbsp; 
+                            <b>Held Item:</b> Baya Caoca<br>
+                            
+                            <b>Stat Alignment:</b> Osada<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Cañón Batidor</span>
+                            <span class="badge">Polvo Ira</span>
+                            <span class="badge">Espacio Raro</span>
+                            <span class="badge">Protección</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Sneasler
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>ES</b> <br>
+                            
+                            <b>Ability:</b> Toque Tóxico &nbsp;&nbsp; 
+                            <b>Held Item:</b> Banda Aguante<br>
+                            
+                            <b>Stat Alignment:</b> Alegre<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Sorpresa</span>
+                            <span class="badge">Puya Nociva</span>
+                            <span class="badge">A Bocajarro</span>
+                            <span class="badge">Anticipo</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-LA" id="lang-LA">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Delphox
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>LA</b> <br>
+                            
+                            <b>Ability:</b> Mar de Llamas &nbsp;&nbsp; 
+                            <b>Held Item:</b> Delphoxita<br>
+                            
+                            <b>Stat Alignment:</b> Miedosa<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Onda Ígnea</span>
+                            <span class="badge">Choque Psíquico</span>
+                            <span class="badge">Maquinación</span>
+                            <span class="badge">Protección</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Incineroar
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>LA</b> <br>
+                            
+                            <b>Ability:</b> Intimidación &nbsp;&nbsp; 
+                            <b>Held Item:</b> Baya Citrón<br>
+                            
+                            <b>Stat Alignment:</b> Cauta<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Sorpresa</span>
+                            <span class="badge">Erupción</span>
+                            <span class="badge">Alarido</span>
+                            <span class="badge">Última Palabra</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Floette []
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>LA</b> <br>
+                            
+                            <b>Ability:</b> Velo Florido &nbsp;&nbsp; 
+                            <b>Held Item:</b> Floettita<br>
+                            
+                            <b>Stat Alignment:</b> Modesta<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Fuerza Lunar</span>
+                            <span class="badge">Beso Drenador</span>
+                            <span class="badge">Paz Mental</span>
+                            <span class="badge">Protección</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Kingambit
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>LA</b> <br>
+                            
+                            <b>Ability:</b> Competitivo &nbsp;&nbsp; 
+                            <b>Held Item:</b> Vidaesfera<br>
+                            
+                            <b>Stat Alignment:</b> Firme<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Genufendiente</span>
+                            <span class="badge">Golpe Bajo</span>
+                            <span class="badge">Danza de Espadas</span>
+                            <span class="badge">Protección</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Sinistcha [Forma Mediocre]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>LA</b> <br>
+                            
+                            <b>Ability:</b> Hospitalidad &nbsp;&nbsp; 
+                            <b>Held Item:</b> Baya Caoca<br>
+                            
+                            <b>Stat Alignment:</b> Osada<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Cañón Batidor</span>
+                            <span class="badge">Polvo Ira</span>
+                            <span class="badge">Espacio Raro</span>
+                            <span class="badge">Protección</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            Sneasler
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>LA</b> <br>
+                            
+                            <b>Ability:</b> Contacto Tóxico &nbsp;&nbsp; 
+                            <b>Held Item:</b> Banda Aguante<br>
+                            
+                            <b>Stat Alignment:</b> Alegre<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">Sorpresa</span>
+                            <span class="badge">Golpe Venenoso</span>
+                            <span class="badge">Cuerpo a Cuerpo</span>
+                            <span class="badge">Defensa Rápida</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-JP" id="lang-JP">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            マフォクシー
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>JP</b> <br>
+                            
+                            <b>Ability:</b> もうか &nbsp;&nbsp; 
+                            <b>Held Item:</b> マフォクシナイト<br>
+                            
+                            <b>Stat Alignment:</b> おくびょう<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">ねっぷう</span>
+                            <span class="badge">サイコショック</span>
+                            <span class="badge">わるだくみ</span>
+                            <span class="badge">まもる</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            ガオガエン
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>JP</b> <br>
+                            
+                            <b>Ability:</b> いかく &nbsp;&nbsp; 
+                            <b>Held Item:</b> オボンのみ<br>
+                            
+                            <b>Stat Alignment:</b> しんちょう<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">ねこだまし</span>
+                            <span class="badge">フレアドライブ</span>
+                            <span class="badge">バークアウト</span>
+                            <span class="badge">すてゼリフ</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            フラエッテ [Eternal Flower*]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>JP</b> <br>
+                            
+                            <b>Ability:</b> フラワーベール &nbsp;&nbsp; 
+                            <b>Held Item:</b> フラエッテナイト<br>
+                            
+                            <b>Stat Alignment:</b> ひかえめ<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">ムーンフォース</span>
+                            <span class="badge">ドレインキッス</span>
+                            <span class="badge">めいそう</span>
+                            <span class="badge">まもる</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            ドドゲザン
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>JP</b> <br>
+                            
+                            <b>Ability:</b> まけんき &nbsp;&nbsp; 
+                            <b>Held Item:</b> いのちのたま<br>
+                            
+                            <b>Stat Alignment:</b> いじっぱり<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">ドゲザン</span>
+                            <span class="badge">ふいうち</span>
+                            <span class="badge">つるぎのまい</span>
+                            <span class="badge">まもる</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            ヤバソチャ [ボンサクのすがた]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>JP</b> <br>
+                            
+                            <b>Ability:</b> おもてなし &nbsp;&nbsp; 
+                            <b>Held Item:</b> オッカのみ<br>
+                            
+                            <b>Stat Alignment:</b> ずぶとい<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">シャカシャカほう</span>
+                            <span class="badge">いかりのこな</span>
+                            <span class="badge">トリックルーム</span>
+                            <span class="badge">まもる</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            オオニューラ
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>JP</b> <br>
+                            
+                            <b>Ability:</b> どくしゅ &nbsp;&nbsp; 
+                            <b>Held Item:</b> きあいのタスキ<br>
+                            
+                            <b>Stat Alignment:</b> ようき<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">ねこだまし</span>
+                            <span class="badge">どくづき</span>
+                            <span class="badge">インファイト</span>
+                            <span class="badge">ファストガード</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-KO" id="lang-KO">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            마폭시
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>KO</b> <br>
+                            
+                            <b>Ability:</b> 맹화 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 마폭시나이트<br>
+                            
+                            <b>Stat Alignment:</b> 겁쟁이<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">열풍</span>
+                            <span class="badge">사이코쇼크</span>
+                            <span class="badge">나쁜음모</span>
+                            <span class="badge">방어</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            어흥염
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>KO</b> <br>
+                            
+                            <b>Ability:</b> 위협 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 자뭉열매<br>
+                            
+                            <b>Stat Alignment:</b> 신중<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">속이다</span>
+                            <span class="badge">플레어드라이브</span>
+                            <span class="badge">바크아웃</span>
+                            <span class="badge">막말내뱉기</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            플라엣테 [Eternal Flower*]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>KO</b> <br>
+                            
+                            <b>Ability:</b> 플라워베일 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 플라엣테나이트<br>
+                            
+                            <b>Stat Alignment:</b> 조심<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">문포스</span>
+                            <span class="badge">드게인키스</span>
+                            <span class="badge">명상</span>
+                            <span class="badge">방어</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            대도각참
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>KO</b> <br>
+                            
+                            <b>Ability:</b> 오기 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 생명의구슬<br>
+                            
+                            <b>Stat Alignment:</b> 고집<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">도각참</span>
+                            <span class="badge">기습</span>
+                            <span class="badge">칼춤</span>
+                            <span class="badge">방어</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            그우린차 [범작의 모습]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>KO</b> <br>
+                            
+                            <b>Ability:</b> 대접 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 오카열매<br>
+                            
+                            <b>Stat Alignment:</b> 대담<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">휘적휘적포</span>
+                            <span class="badge">분노가루</span>
+                            <span class="badge">트릭룸</span>
+                            <span class="badge">방어</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            포푸니크
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>KO</b> <br>
+                            
+                            <b>Ability:</b> 독수 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 기합의띠<br>
+                            
+                            <b>Stat Alignment:</b> 명랑<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">속이다</span>
+                            <span class="badge">독찌르기</span>
+                            <span class="badge">인파이트</span>
+                            <span class="badge">퍼스트가드</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-SC" id="lang-SC">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            妖火红狐
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>SC</b> <br>
+                            
+                            <b>Ability:</b> 猛火 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 妖火红狐进化石<br>
+                            
+                            <b>Stat Alignment:</b> 胆小<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">热风</span>
+                            <span class="badge">精神冲击</span>
+                            <span class="badge">诡计</span>
+                            <span class="badge">守住</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            炽焰咆哮虎
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>SC</b> <br>
+                            
+                            <b>Ability:</b> 威吓 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 文柚果<br>
+                            
+                            <b>Stat Alignment:</b> 慎重<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">击掌奇袭</span>
+                            <span class="badge">闪焰冲锋</span>
+                            <span class="badge">大声咆哮</span>
+                            <span class="badge">抛下狠话</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            花叶蒂 [Eternal Flower*]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>SC</b> <br>
+                            
+                            <b>Ability:</b> 花幕 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 花叶蒂进化石<br>
+                            
+                            <b>Stat Alignment:</b> 内敛<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">月亮之力</span>
+                            <span class="badge">吸取之吻</span>
+                            <span class="badge">冥想</span>
+                            <span class="badge">守住</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            仆刀将军
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>SC</b> <br>
+                            
+                            <b>Ability:</b> 不服输 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 生命宝珠<br>
+                            
+                            <b>Stat Alignment:</b> 固执<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">仆刀</span>
+                            <span class="badge">突袭</span>
+                            <span class="badge">剑舞</span>
+                            <span class="badge">守住</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            来悲粗茶 [凡作的样子]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>SC</b> <br>
+                            
+                            <b>Ability:</b> 款待 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 巧可果<br>
+                            
+                            <b>Stat Alignment:</b> 大胆<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">刷刷茶炮</span>
+                            <span class="badge">愤怒粉</span>
+                            <span class="badge">戏法空间</span>
+                            <span class="badge">守住</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            大狃拉
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>SC</b> <br>
+                            
+                            <b>Ability:</b> 毒手 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 气势披带<br>
+                            
+                            <b>Stat Alignment:</b> 爽朗<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">击掌奇袭</span>
+                            <span class="badge">毒击</span>
+                            <span class="badge">近身战</span>
+                            <span class="badge">快速防守</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+
+            <div class="my-3 mx-5 pt-2 px-3 translation lang-TC" id="lang-TC">
+                <!-- <div class="font-weight-normal border border-success" id="teamlist-"> -->
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/655_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            妖火紅狐
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>TC</b> <br>
+                            
+                            <b>Ability:</b> 猛火 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 妖火紅狐進化石<br>
+                            
+                            <b>Stat Alignment:</b> 膽小<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">熱風</span>
+                            <span class="badge">精神衝擊</span>
+                            <span class="badge">詭計</span>
+                            <span class="badge">守住</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/727_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            熾焰咆哮虎
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>TC</b> <br>
+                            
+                            <b>Ability:</b> 威嚇 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 文柚果<br>
+                            
+                            <b>Stat Alignment:</b> 慎重<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">擊掌奇襲</span>
+                            <span class="badge">閃焰衝鋒</span>
+                            <span class="badge">大聲咆哮</span>
+                            <span class="badge">拋下狠話</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/670_005.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            花葉蒂 [Eternal Flower*]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>TC</b> <br>
+                            
+                            <b>Ability:</b> 花幕 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 花葉蒂進化石<br>
+                            
+                            <b>Stat Alignment:</b> 內斂<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">月亮之力</span>
+                            <span class="badge">吸取之吻</span>
+                            <span class="badge">冥想</span>
+                            <span class="badge">守住</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/983_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            仆斬將軍
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>TC</b> <br>
+                            
+                            <b>Ability:</b> 不服輸 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 生命寶珠<br>
+                            
+                            <b>Stat Alignment:</b> 固執<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">仆斬</span>
+                            <span class="badge">突襲</span>
+                            <span class="badge">劍舞</span>
+                            <span class="badge">守住</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/1013_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            來悲粗茶 [凡作的樣子]
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>TC</b> <br>
+                            
+                            <b>Ability:</b> 款待 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 巧可果<br>
+                            
+                            <b>Stat Alignment:</b> 大膽<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">刷刷茶炮</span>
+                            <span class="badge">憤怒粉</span>
+                            <span class="badge">戲法空間</span>
+                            <span class="badge">守住</span></h5>
+                        </div>
+                        
+                    
+                        <div class="pokemon bg-light-green-50 p-3">
+                            <img src="https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/903_000.png" onerror="imgError(this)" style="float: left; margin: 12px; height: 32px;">
+                            
+                            
+                            大狃拉
+                            
+                            &nbsp;
+                             &nbsp; 
+                            <b>TC</b> <br>
+                            
+                            <b>Ability:</b> 毒手 &nbsp;&nbsp; 
+                            <b>Held Item:</b> 氣勢披帶<br>
+                            
+                            <b>Stat Alignment:</b> 爽朗<br>
+                            
+                            <h5>&nbsp;&nbsp;<span class="badge">擊掌奇襲</span>
+                            <span class="badge">毒擊</span>
+                            <span class="badge">近身戰</span>
+                            <span class="badge">快速防守</span></h5>
+                        </div>
+                        
+                    
+                    
+                <!-- </div> -->
+            </div>
+            
+        
+        
+
+    </div>
+</div>
+
+
+
+    
+    
+        <div class="print-hidden">
+            
+<div id="footer" class="footer">
+    <p class="h4 text-center">
+        <a href="https://x.com/rk9labs" target="_blank"><i class="fa-brands fa-x-twitter" style="color: #2680C2;"></i></a>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <a href="https://bsky.app/profile/rk9.gg" target="_blank"><i class="fa-brands fa-bluesky" style="color: #2680C2;"></i></i></a>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <a href="https://www.facebook.com/rk9labs/" target="_blank"><i class="fa-brands fa-facebook" style="color: #2680C2;"></i></a>
+    </p>
+    <p class="text-center" style="font-size: 16px;">
+        <a href="https://support.rk9.gg" target="_blank">RK9 Support Center</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="/privacy">Privacy Notice</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="/terms">Terms of Service</a>
+    </p>
+    <p class="text-center" style="font-size: 16px;">
+        &copy; Copyright 2026 RK9 Labs, LLC
+    </p>
+</div>
+
+
+        </div>
+    
+    
+
+
+</body>
+
+</html>

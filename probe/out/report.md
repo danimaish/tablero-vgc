@@ -1,208 +1,307 @@
-# Prueba de fuentes (2026-12-14 18:59 UTC)
+# Prueba de fuentes (2026-12-14 19:01 UTC)
 
-
-## Limitless (API)
-
-- GET https://play.limitlesstcg.com/api/games -> 200
-- juegos: PTCG (Pokémon TCG), VGC (Pokémon VGC), OP (One Piece Card Game), DCG (Digimon Card Game), FW (DBS: Fusion World), DBS (DBS: Masters), BSS (Battle Spirits Saga), GUNDAM (Gundam Card Game), LORCANA (Disney Lorcana), SWU (Star Wars: Unlimited), RB (Riftbound), POCKET (Pokémon TCG Pocket), PGO (Pokémon GO), other (Other)
-- ids VGC/Champions: ['VGC']
-- GET https://play.limitlesstcg.com/api/tournaments -> 200
-- VGC: 100 torneos recientes, 13 con 100+ jugadores; formatos: ['', 'CUSTOM', 'M-C']
-- muestra: ⛩️Chadweezy95 VGC $15 | SHINY REGIS | TMEp45!⛩️ (2026-12-13T20:30:00.000Z, 101 jugadores, formato M-C)
-- GET https://play.limitlesstcg.com/api/tournaments/6b1e01250b0fde77631dcba8/details -> 200
-- GET https://play.limitlesstcg.com/api/tournaments/6b1e01250b0fde77631dcba8/standings -> 200
-- GET https://play.limitlesstcg.com/api/tournaments/6b1e01250b0fde77631dcba8/pairings -> 200
-- standings: 101 jugadores; pairings: 254 partidas
-- standings[0]:
-```json
-{
- "name": "Kiddofmyco",
- "country": "BR",
- "decklist": [
-  {
-   "id": "raichu",
-   "name": "Raichu",
-   "item": "Raichunite Y",
-   "ability": "Lightning Rod",
-   "attacks": [
-    "Zap Cannon",
-    "Focus Blast",
-    "Fake Out",
-    "Protect"
-   ],
-   "nature": "Timid",
-   "tera": null
-  },
-  {
-   "id": "camerupt",
-   "name": "Camerupt",
-   "item": "Cameruptite",
-   "ability": "Solid Rock",
-   "attacks": [
-    "Heat Wave",
-    "Earth Power",
-    "Ancient Power",
-    "Protect"
-   ],
-   "nature": "Quiet",
-   "tera": null
-  },
-  {
-   "id": "incineroar",
-   "name": "Incineroar",
-   "item": "White Herb",
-   "ability": "Intimidate",
-   "attacks": [
-    "Flare Blitz",
-    "Darkest Lariat",
-    "Parting Shot",
-    "Fake Out"
-   ],
-   "nature": "Brave",
-   "tera": null
-  },
-  {
-   "id": "rillaboom",
-   "name": "Rillaboom",
-   "item": "Life Orb",
-   "ability": "Grassy Surge",
-   "attacks": [
-    "Wood Hammer",
-    "Grassy Glide",
-    "U-turn",
-    "Fake Out"
-   ],
-   "nature": "Adamant",
-   "tera": null
-  },
-  {
-   "id": "primarina",
-   "name": "Primarina",
-   "item": "Mystic Water",
-   "ability": "Liquid Voice",
-   "attacks": [
-    "Hyper Voice",
-    "Moonblast",
-    "Calm Mind",
-    "Protect"
-   ],
-   "nature": "Modest",
-   "tera": null
-  },
-  {
-   "id": "farigiraf",
-   "name": "Farigiraf",
-   "item": "Sitrus Berry",
-   "ability": "Armor Tail",
-   "attacks": [
-    "Psychic",
-    "Trick Room",
-    "Helping Hand",
-    "Protect"
-   ],
-   "nature": "Bold",
-   "tera": null
-  }
- ],
- "placing": null,
- "player": "kiddofmyco",
- "record": {
-  "wins": 0,
-  "losses": 2,
-  "ties": 0
- },
- "drop": 2,
- "deck": {}
-}
-```
-- pairings[0]:
-```json
-{
- "round": 1,
- "phase": 1,
- "table": null,
- "winner": -1,
- "games": {},
- "player1": "darthglacies"
-}
-```
-
-## Smogon (ladder)
-
-- GET https://www.smogon.com/stats/ -> 200
-- último mes: 2026-11
-- GET https://www.smogon.com/stats/2026-11/chaos/ -> 200
-- archivos VGC/Champions: gen9championsbssregmc-0.json, gen9championsbssregmc-1500.json, gen9championsbssregmc-1630.json, gen9championsbssregmc-1760.json, gen9championsmegaevolutionbattle-0.json, gen9championsmegaevolutionbattle-1500.json, gen9championsmegaevolutionbattle-1630.json, gen9championsmegaevolutionbattle-1760.json, gen9championsnationaldex-0.json, gen9championsnationaldex-1500.json, gen9championsnationaldex-1630.json, gen9championsnationaldex-1760.json, gen9championsou-0.json, gen9championsou-1500.json, gen9championsou-1630.json, gen9championsou-1760.json, gen9championsrosterranchrumble-0.json, gen9championsrosterranchrumble-1500.json, gen9championsrosterranchrumble-1630.json, gen9championsrosterranchrumble-1760.json, gen9championsuu-0.json, gen9championsuu-1500.json, gen9championsuu-1630.json, gen9championsuu-1760.json, gen9championsvgc2026regmc-0.json, gen9championsvgc2026regmc-1500.json, gen9championsvgc2026regmc-1630.json, gen9championsvgc2026regmc-1760.json, gen9championsvgc2026regmcbo3-0.json, gen9championsvgc2026regmcbo3-1500.json, gen9championsvgc2026regmcbo3-1630.json, gen9championsvgc2026regmcbo3-1760.json, gen9vgc2024regg-0.json, gen9vgc2024regg-1500.json, gen9vgc2024regg-1630.json, gen9vgc2024regg-1760.json
-- GET https://www.smogon.com/stats/2026-11/chaos/gen9championsvgc2026regmc-1760.json -> 200
-- gen9championsvgc2026regmc-1760.json: info={'metagame': 'gen9championsvgc2026regmc', 'cutoff': 1760, 'cutoff deviation': 0, 'team type': None, 'number of battles': 1063949}
-- claves por Pokémon (Sneasler): ['Raw count', 'Viability Ceiling', 'Abilities', 'Items', 'Spreads', 'Moves', 'Tera Types', 'Happiness', 'Teammates', 'Checks and Counters', 'usage']
 
 ## pokedata.ovh
 
-- GET https://pokedata.ovh/standings2/1000080 -> 200
-- html (8464 bytes): '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<base href="/standings2/">\n<title>Tournaments</title>\n<link rel="stylesheet" href="/standings2/tournament.css?v=1791375692">\n</head>\n<body>\n<div class="title">2027 Gdansk Pokémon VGC Regional Championships</div><div class="date">October 31-November 1, 2026</div><div class="division" onclick="this.querySelector(\'form\').submit()" style="position:relative"><div class="name">Masters</div><span class="div-count-badge">758</span><form method="POST" action="" style="display:none"><input type="hidden" name="id" value="1000080"><input type="hidden" name="division" value="Masters"></form></div>\n<div class="division" onclick="this.querySelector(\'form\').submit()" style='
-- scripts: []
-- GET https://www.pokedata.ovh/standings2/1000080 -> 200
-- html (8464 bytes): '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<base href="/standings2/">\n<title>Tournaments</title>\n<link rel="stylesheet" href="/standings2/tournament.css?v=1791375692">\n</head>\n<body>\n<div class="title">2027 Gdansk Pokémon VGC Regional Championships</div><div class="date">October 31-November 1, 2026</div><div class="division" onclick="this.querySelector(\'form\').submit()" style="position:relative"><div class="name">Masters</div><span class="div-count-badge">758</span><form method="POST" action="" style="display:none"><input type="hidden" name="id" value="1000080"><input type="hidden" name="division" value="Masters"></form></div>\n<div class="division" onclick="this.querySelector(\'form\').submit()" style='
-- scripts: []
-- texto visible (inicio):
-```
-2027 Gdansk Pokémon VGC Regional Championships
-October 31-November 1, 2026
-Masters
-758
-Senior
-29
-Junior
-17
-Standings Home
-This website is not affiliated with, sponsored or endorsed by, or in any way associated with The Pokemon Company International Inc/Nintendo/Creatures Inc./GAME FREAK Inc./RK9.gg
-•
-These standings are calculated outside of the tournament software and are not official.
-•
-Server Gen Time: 0.46 ms
-```
-- respuestas JSON capturadas: 1
-  - 204 https://pokedata.ovh/cdn-cgi/rum? (0 bytes)
-- enlaces (0), primeros 40:
+- POST Masters -> 200, 1799705 bytes
+- enlaces/forms: ['/standings2/', '/standings2/1000080', '/standings2/1000080/Junior', '/standings2/1000080/Masters', '/standings2/1000080/Senior', '/standings2/?id=1000080&amp;division=Masters', '/standings2/?id=1000080&amp;division=Masters&amp;round=1', '/standings2/?id=1000080&amp;division=Masters&amp;round=10', '/standings2/?id=1000080&amp;division=Masters&amp;round=11', '/standings2/?id=1000080&amp;division=Masters&amp;round=12', '/standings2/?id=1000080&amp;division=Masters&amp;round=13', '/standings2/?id=1000080&amp;division=Masters&amp;round=14', '/standings2/?id=1000080&amp;division=Masters&amp;round=15', '/standings2/?id=1000080&amp;division=Masters&amp;round=2', '/standings2/?id=1000080&amp;division=Masters&amp;round=3', '/standings2/?id=1000080&amp;division=Masters&amp;round=4', '/standings2/?id=1000080&amp;division=Masters&amp;round=5', '/standings2/?id=1000080&amp;division=Masters&amp;round=6', '/standings2/?id=1000080&amp;division=Masters&amp;round=7', '/standings2/?id=1000080&amp;division=Masters&amp;round=8', '/standings2/?id=1000080&amp;division=Masters&amp;round=9', '/standings2/styles.css?v=1796496804', 'RosterData/1000080.json', 'getpairings.php?id=1000080&amp;division=Masters', 'https://rk9.gg/pairings/GD002-0AEzTp3tRJXkux', 'https://rk9.gg/roster/GD002-0AEzTp3tRJXkux', 'https://rk9.gg/tournament/GD002-0AEzTp3tRJXkux', 'standings/1000080_Masters.json']
+- html (fragmento central): 'hare-text">Share Favs</span></button>\n\t\t\t\t\t\t\t\t\t<a class="btn btn--ghost btn--small" href="standings/1000080_Masters.json" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span>Standings JSON</span></a><a class="btn btn--ghost btn--small" href="RosterData/1000080.json" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span>Roster JSON</span></a>\t\t\t</div>\n\t\t\t\t\t\t\t<div id="last-updated" data-timestamp="2026-11-01T21:44:24+00:00"></div>\n\t\t\t\t\t</div>\n\t</header>\n\n\t<nav class="division-nav-ribbon" aria-label="Divisions">\n\t\t\t\t\t<a class="div-nav-btn active"\n\t\t\t   href="/standings2/1000080/Masters">\n\t\t\t\tMasters<span class="div-count-badge">758</span>\t\t\t</a>\n\t\t\t\t\t<a class="div-nav-btn"\n\t\t\t   href="/standings2/1000080/Senior">\n\t\t\t\tSenior<span class="div-count-badge">29</span>\t\t\t</a>\n\t\t\t\t\t<a class="div-nav-btn"\n\t\t\t   href="/standings2/1000080/Junior">\n\t\t\t\tJunior<span class="div-count-badge">17</span>\t\t\t</a>\n\t\t\t</nav>\n\n\t\t<nav class="round-ribbon" aria-label="Rounds">\n\t\t<a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=1" title="Standings after round 1">1</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=2" title="Standings after round 2">2</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=3" title="Standings after round 3">3</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=4" title="Standings after round 4">4</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=5" title="Standings after round 5">5</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=6" title="Standings after round 6">6</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=7" title="Standings after round 7">7</a><a class="div-nav-btn round-btn is-cut" href="/standings2/?id=1000080&amp;division=Masters&amp;round=8" title="Standings after round 8">8</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=9" title="Standings after round 9">9</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=10" title="Standings after round 10">10</a><a class="div-nav-btn round-btn" href="/standings2/?id=1000080&amp;division=Masters&amp;round=11" title="Standings after round 11">11</a><a class="div-nav-btn round-btn is-cut" href="/standings2/?id=1000080&amp;division=Masters&amp;rou'
 
 ## pokestats.top
 
-- GET https://pokestats.top/api/championships/reg/Champions%20Reg.M-C -> 200
-- eventos M-C: 24; ejemplos: 1000093-0 2027 Las Vegas Regional Championship (984); 1000090-0 2027 Stuttgart Regional Championship (982); vr20261121-2 Clasificatorio n.º 4 (155); 1000088-0 2026 Latin America International Championship (652); vr20261114 VR November Challenge #2 (189); 1000084-0 2027 Buenos Aires Special Event (128); vr20261107-2 Clasificatorio n.º 3 (198); vr20261107 VR November Challenge #1 (224)
-- abro el evento más grande: 2027 Frankfurt Regional Championship
-- la acción falló: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_text("Reg.M-C").first\n    - locator resolved to <option value="Champions Reg.M-C">Champions Reg.M-C</option>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retryi
+- tras la acción, URL: https://pokestats.top/championships/1000090-0/standings
 - texto visible (inicio):
 ```
-VGC Championships
+2027 Stuttgart Regional Championship
 🧮
 Damage Calculator
 VGC Stats
-Regulation:
-Champions Reg.M-D
+📅
+2026-11-28
+📋
 Champions Reg.M-C
-Champions Reg.M-B
-Champions Reg.M-A
-Gen9 Reg.I
-Gen9 Reg.F
-Gen9 Reg.H
-Gen9 Reg.G
-Search:
-Championship	Date	Regulation	Players		Champion
+👥
+982
+🏆
+Koen van Cann
+✕
+Include EVs
+Ranking	Player	Record	
+Team
 
-VR December Challenge #1
-	2026-12-12	Champions Reg.M-D	280	
-	
-Matthew Henry
 
-Total: 1 records
+1
+		
+Koen van Cann
+	15-2-0	
+
+
+2
+		
+Frederik Nielsen
+	14-3-0	
+
+
+3
+		
+Antoine Guyader
+	14-2-0	
+
+
+4
+		
+Federico Camporesi
+	13-3-0	
+
+
+5
+		
+Luca Ceribelli
+	13-2-0	
+
+
+6
+		
+Matteo Ghisini
+	12-3-0	
+
+
+7
+		
+Louis Fontvieille
+	12-3-0	
+
+
+8
+		
+Marcus Koh
+	12-3-0	
+
+
+9
+		
+Anton Glagow
+	12-2-0	
+
+
+10
+		
+Alessio Ferrara
+	11-3-0	
+
+
+11
+		
+Adam Cherfaoui
+	11-3-0	
+
+
+12
+		
+Nikolaj Høj Nielsen
+	11-3-0	
+
+
+13
+		
+Louis Markl
+	11-3-0	
+
+
+14
+		
+Naoya Takasago
+	11-3-0	
+
+
+15
+		
+Antonio Samuele Quaranta
+	11-3-0	
+
+
+16
+		
+Sebastian Ernst
+	11-3-0	
+
+
+17
+		
+Santiago Molina
+	10-3-0	
+
+
+18
+		
+Giovanni Candigliota
+	10-3-0	
+
+
+19
+		
+Karim Salem
+	10-3-0	
+
+
+20
+		
+Mark Mullender
+	9-3-0	
+
+
+21
+		
+Roberto Parente
+	9-3-0	
+
+
+22
+		
+Paschalis Dermentzis
+	9-3-0	
+
+
+23
+		
+Armin Kämpf
+	9-3-0	
+
+
+24
+		
+Federico Masu
+	9-3-0	
+
+
+25
+		
+Hermann Krumrey
+	9-3-0	
+
+
+26
+		
+Jonathan Marston
+	9-3-0	
+
+
+27
+		
+Francesco Iozzia
+	9-3-0	
+
+
+28
+		
+Pablo Delso
+	9-3-0	
+
+
+29
+		
+Andrea Nesti
+	9-3-0	
+
+
+30
+		
+Audric David
+	9-3-0	
+
+
+31
+		
+Kevin Salvetto
+	9-3-0	
+
+
+32
+		
+Lorenzo Silvestrini
+	9-3-0	
+
+
+33
+		
+Florian Schäfer
+	9-3-0	
+
+
+34
+		
+Mattia Vinti
+	9-3-0	
+
+
+35
+		
+Jannik Koch
+	9-3-0	
+
+
+36
+		
+Elias Junker
+	9-3-0	
+
+
+37
+		
+Matteo Velata
+	9-3-0	
+
+
+38
+		
+Davide Aondio
+	9-3-0	
+
+
+39
+		
+Khoa Nam Pham
+	9-3-0	
+
+
+40
+		
+Wes Stembert
+	9-3-0	
+
+
+41
+		
+Dennis Komen
+	9-3-0	
+
+
+42
+		
+iris de wal
+	9-3-0	
+
+
+43
+		
+Neman
 ```
-- respuestas JSON capturadas: 5
+- respuestas JSON capturadas: 15
   - 200 https://pokestats.top/championships/locales/en/app.en.json?v=20261214021030 (3260 bytes)
   - 200 https://pokestats.top/championships/locales/en/country.en.json (2448 bytes)
   - 200 https://pokestats.top/api/championships/regs (610 bytes)
   - 200 https://pokestats.top/api/championships/regs (610 bytes)
   - 200 https://pokestats.top/api/championships/reg/Champions%20Reg.M-D (167 bytes)
+  - 200 https://pokestats.top/api/championships/regs (610 bytes)
+  - 200 https://pokestats.top/api/championships/reg/Champions%20Reg.M-C (3444 bytes)
+  - 200 https://pokestats.top/championships/locales/en/pokemon/item.en.json (13635 bytes)
+  - 200 https://pokestats.top/championships/locales/en/pokemon/pokemon.en.json (32570 bytes)
+  - 200 https://pokestats.top/championships/locales/en/pokemon/nature.en.json (868 bytes)
+  - 200 https://pokestats.top/championships/locales/en/pokemon/type.en.json (458 bytes)
+  - 200 https://pokestats.top/championships/locales/en/pokemon/move.en.json (30168 bytes)
+  - 200 https://pokestats.top/championships/locales/en/pokemon/ability.en.json (10076 bytes)
+  - 200 https://pokestats.top/api/championships/1000090-0/standings (1044279 bytes)
+  - 200 https://pokestats.top/api/championships/1000090-0/info (202 bytes)
 - enlaces (5), primeros 40:
   - https://apps.apple.com/app/id6686406395
   - https://play.google.com/store/apps/details?id=com.feng.pokemonVgStats
@@ -212,361 +311,10 @@ Total: 1 records
 
 ## RK9
 
-- texto visible (inicio):
-```
-Events &
-Tournaments
-Organizer
-Dashboard
-English
-Deutsch
-Español
-Français
-Italiano
-Português
-日本語
-한국어
-Sign in
-2027 Gdansk Pokémon Regional Championships
-October 31-November 1, 2026
-General information
-Visit the 2027 Gdansk Pokémon Regional Championships event site
-Venue
-AMBEREXPO
-Halls A, B & C
-ul. Zaglowa 11
-Gdansk, Poland 80-560
-https://www.amberexpo.pl/
-Helpful Links
-2027 Gdansk Pokémon Regional Championships event site
-2027 Gdansk Pokémon Regional Championships Support
-RK9 Support Center
-Championship Series Competitor Agreement
-
-The Championship Series Competitor Agreement sets forth the legal terms and conditions that govern your participation in Pokémon Championship Series tournaments, and other competitions that are organized or sanctioned by The Pokémon Company International, Inc. This Agreement applies to all levels of competitive play that award Championship Points, including but not limited to Regional Championships, International Championships, and the World Championships, whether held online or in person.
-
-All competitors must review and accept the Championship Series Competitor Agreement before they will be allowed to register. If you have already reviewed and accepted the agreement, you do not need to accept it again.
-
-Review and accept the Championship Series Competitor Agreement
-
-TCG Regional Championship
-Registration details
-Live Roster
-Tournament Pairings
-
-VGC Regional Championship
-Registration details
-Live Roster
-Tournament Pairings
-
-Pokémon GO Regional Cha
-```
-- respuestas JSON capturadas: 6
-  - 200 https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-v4-shims.min.css?token=8c12879507 (21081 bytes)
-  - 200 https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-v4-font-face.min.css?token=8c12879507 (6049 bytes)
-  - 200 https://ka-p.fontawesome.com/assets/8c12879507/41696394/kit.css?token=8c12879507 (205743 bytes)
-  - 200 https://firebase.googleapis.com/v1alpha/projects/-/apps/1:524333022195:web:63664a4dd5b49774477086/webConfig (355 bytes)
-  - 200 https://firebaseinstallations.googleapis.com/v1/projects/rk9-project-2/installations (626 bytes)
-  - 204 https://www.google-analytics.com/g/collect?v=2&tid=G-G4JCEPVKW6&gtm=45je6ca0v883771317za208zd883771317xf1&_p=1797274796311&gcd=13l3l3l3l1l1&npa=0&dma=0&_fid=eygnZxfBRepYt9aiCooLI4&cid=246865813.1797274796&frm=0&pscdl=noapi&rcb=13&sr=1280x720&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115616985~115938465~115938468~120213116~120385422~124706729~124706737&sid=1797274796&sct=1&seg=0&dl=https%3A%2F%2Fwww.rk9.gg%2Fevent%2Fpokemon-gdansk-2027&dt=2027%20Gdansk%20Pok%C3%A9mon%20Regional%20Championships%20-%20RK9&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.origin=firebase&tfd=823 (0 bytes)
-- enlaces (22), primeros 40:
-  - https://bsky.app/profile/rk9.gg
-  - https://support.rk9.gg/
-  - https://support.rk9.gg/home/
-  - https://www.rk9.gg/
-  - https://www.rk9.gg/event/pokemon-gdansk-2027#
-  - https://www.rk9.gg/event/pokemon-gdansk-2027/competitor-agreement
-  - https://www.rk9.gg/event/pokemon-gdansk-2027/sides
-  - https://www.rk9.gg/events/pokemon
-  - https://www.rk9.gg/login
-  - https://www.rk9.gg/organizer
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux
-  - https://www.rk9.gg/privacy
-  - https://www.rk9.gg/roster/GD001-Hoo7UUNiVvyRG4
-  - https://www.rk9.gg/roster/GD002-0AEzTp3tRJXkux
-  - https://www.rk9.gg/roster/GD003-KGDsfHitNPb0nD
-  - https://www.rk9.gg/spectator/pokemon-gdansk-2027
-  - https://www.rk9.gg/terms
-  - https://www.rk9.gg/tournament/GD001-Hoo7UUNiVvyRG4
-  - https://www.rk9.gg/tournament/GD002-0AEzTp3tRJXkux
-  - https://www.rk9.gg/tournament/GD003-KGDsfHitNPb0nD
-  - https://www.rk9.gg/tournaments
-
-### Subpágina https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4
-- texto visible (inicio):
-```
-Events &
-Tournaments
-Organizer
-Dashboard
-English
-Sign in
-Tournament Pairings
-2027 Gdansk Pokémon TCG Regional Championships
-October 31, 2026 at 08:30
-Time zone: Europe/Warsaw CET
-Last uploaded: 1 months ago — 2123 players
-Tables Remaining: 0 of 1
-Show Only Incomplete
-Masters in Round 17
-Senior in Round 15
-Junior in Round 13
-R1
-R2
-R3
-R4
-R5
-R6
-R7
-R8
-R9
-R10
-R11
-R12
-R13
-R14
-R15
-R16
-R17
-Standings
-Player 1
-Table #
-Player 2
-Finn Lasse
-Fries [DE]
-(13-3-1)
-
-Table
-521
-
-Aarni
-Karjala [FI]
-(14-1-2)
-
-
-   |      |   
-
-RK9 Support Center  |  Privacy Notice  |  Terms of Service
-
-© Copyright 2026 RK9 Labs, LLC
-```
-- respuestas JSON capturadas: 6
-  - 200 https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-v4-shims.min.css?token=8c12879507 (21081 bytes)
-  - 200 https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-v4-font-face.min.css?token=8c12879507 (6049 bytes)
-  - 200 https://ka-p.fontawesome.com/assets/8c12879507/41696394/kit.css?token=8c12879507 (205743 bytes)
-  - 200 https://firebase.googleapis.com/v1alpha/projects/-/apps/1:524333022195:web:63664a4dd5b49774477086/webConfig (355 bytes)
-  - 200 https://firebaseinstallations.googleapis.com/v1/projects/rk9-project-2/installations (625 bytes)
-  - 204 https://www.google-analytics.com/g/collect?v=2&tid=G-G4JCEPVKW6&gtm=45je6ca0v883771317za208zd883771317xf1&_p=1797274801664&gcd=13l3l3l3l1l1&npa=0&dma=0&_fid=fDVOiT6o3bzFrV9PyT2CMm&cid=63164949.1797274802&frm=0&pscdl=noapi&rcb=8&sr=1280x720&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115938465~115938469~119860443~120213116~120385423~124706729~124706737&sid=1797274801&sct=1&seg=0&dl=https%3A%2F%2Fwww.rk9.gg%2Fpairings%2FGD001-Hoo7UUNiVvyRG4&dt=Tournament%20Pairings%20-%20RK9&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.origin=firebase&tfd=1152 (0 bytes)
-- enlaces (53), primeros 40:
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0-standings
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R1
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R10
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R11
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R12
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R13
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R2
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R3
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R4
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R5
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R6
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R7
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R8
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P0R9
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2-standings
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R1
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R10
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R11
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R12
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R13
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R14
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R15
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R16
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R17
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R2
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R3
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R4
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R5
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R6
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R7
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R8
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P2R9
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P9
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P9-standings
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P9R1
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P9R10
-  - https://www.rk9.gg/pairings/GD001-Hoo7UUNiVvyRG4#P9R11
-
-### Subpágina https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux
-- texto visible (inicio):
-```
-Events &
-Tournaments
-Organizer
-Dashboard
-English
-Sign in
-Tournament Pairings
-2027 Gdansk Pokémon VGC Regional Championships
-October 31, 2026 at 08:30
-Time zone: Europe/Warsaw CET
-Last uploaded: 1 months ago — 804 players
-Tables Remaining: 0 of 1
-Show Only Incomplete
-Masters in Round 16
-Senior in Round 8
-Junior in Round 9
-R1
-R2
-R3
-R4
-R5
-R6
-R7
-R8
-R9
-R10
-R11
-R12
-R13
-R14
-R15
-R16
-Standings
-Player 1
-Table #
-Player 2
-Javier
-Varela [ES]
-(14-2-0)
-
-Table
-22
-
-Jude Gerard
-Lee Wei Cong [SG]
-(13-3-0)
-
-
-   |      |   
-
-RK9 Support Center  |  Privacy Notice  |  Terms of Service
-
-© Copyright 2026 RK9 Labs, LLC
-```
-- respuestas JSON capturadas: 6
-  - 200 https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-v4-shims.min.css?token=8c12879507 (21081 bytes)
-  - 200 https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-v4-font-face.min.css?token=8c12879507 (6049 bytes)
-  - 200 https://ka-p.fontawesome.com/assets/8c12879507/41696394/kit.css?token=8c12879507 (205743 bytes)
-  - 200 https://firebase.googleapis.com/v1alpha/projects/-/apps/1:524333022195:web:63664a4dd5b49774477086/webConfig (355 bytes)
-  - 200 https://firebaseinstallations.googleapis.com/v1/projects/rk9-project-2/installations (625 bytes)
-  - 204 https://www.google-analytics.com/g/collect?v=2&tid=G-G4JCEPVKW6&gtm=45je6ca0v883771317za208zd883771317xf1&_p=1797274806932&gcd=13l3l3l3l1l1&npa=0&dma=0&_fid=f649nGEQoWrpGjiQmyQXmX&cid=227286327.1797274807&frm=0&pscdl=noapi&rcb=14&sr=1280x720&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115616986~115938466~115938468~120213116~120385423~124706729~124706737&sid=1797274807&sct=1&seg=0&dl=https%3A%2F%2Fwww.rk9.gg%2Fpairings%2FGD002-0AEzTp3tRJXkux&dt=Tournament%20Pairings%20-%20RK9&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.origin=firebase&tfd=1100 (0 bytes)
-- enlaces (41), primeros 40:
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0-standings
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R1
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R2
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R3
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R4
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R5
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R6
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R7
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R8
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P0R9
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1-standings
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1R1
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1R2
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1R3
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1R4
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1R5
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1R6
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1R7
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P1R8
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2-standings
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R1
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R10
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R11
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R12
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R13
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R14
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R15
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R16
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R2
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R3
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R4
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R5
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R6
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R7
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R8
-  - https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux#P2R9
-
-### Subpágina https://www.rk9.gg/roster/GD001-Hoo7UUNiVvyRG4
-- texto visible (inicio):
-```
-Events &
-Tournaments
-Organizer
-Dashboard
-English
-Sign in
-Live Roster
-2027 Gdansk Pokémon TCG Regional Championships
-October 31, 2026 at 08:30
-Time zone: Europe/Warsaw CET
-
-Registration closes: 2026-10-28 at 23:59
-Deck list submission closes: 2026-10-31 at 07:30
-
-Show 
-50
-100
-250
-All
- entries
-Search:
-Player ID	First name	Last name	Country	Division	Deck List	Standing
-2....1	Aarni	Karjala	FI	Masters	 View	1
-4....5	Aarni	H.	FI	Senior	 View	11
-5....3	Aaron	Goodwin	UK	Masters	 View	1277
-1....3	Aaron	Fletcher	UK	Masters	 View	179
-4....3	Aaron	Rautio	FI	Masters	 View	1193
-6....5	Aatos	Junnonen	FI	Masters	 View	1153
-5....3	Abduljabbar	Bassmar	PL	Masters	 View	1525
-3....4	Abe	Morales	US	Masters	 View	943
-1....0	Abel	van der Slikke	NL	Masters	 View	1478
-2....9	Adam	Luck	UK	Masters	 View	235
-6....7	Adam	Sałaj	PL	Masters	 View	1348
-4....6	Adam	Wooldridge	UK	Masters	 View	1706
-5....5	Adam	B.	PL	Junior	 View	45
-4....2	Adam	P.	PL	Junior	 View	40
-4....9	Adam	C.	CZ	Senior	 View	141
-4....1	Adam	J.	PL	Junior	 View	29
-3....6	Adam	Tobór	PL	Masters	 View	765
-4....8	Adam	Fahlström	SE	Masters	 View	207
-5....4	Adam	Harris	UK	Masters	 View	1491
-5....9	Adam	Majewski	PL	Masters	 View	1638
-5....9	Adam	N.	UK	Senior	 View	229
-1....9	Adam	Celarek	PL	Masters	 View	1431
-4....5	Adam	V.	SK	Senior	 View	95
-4....7	Adam	Marshall	UK	Masters	 View	1246
-4....7	Adam	V.	CZ	Senior	 View	18
-5....3	Adam	Jedynak	PL	Masters	 View	1188
-4....2	Adam	L.	PL	Junior	 View	77
-5....0	Adam	Rohde	SE	Masters	 View	433
-4....1	Addison	R.	
-```
-- respuestas JSON capturadas: 6
-  - 200 https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-v4-shims.min.css?token=8c12879507 (21081 bytes)
-  - 200 https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-v4-font-face.min.css?token=8c12879507 (6049 bytes)
-  - 200 https://ka-p.fontawesome.com/assets/8c12879507/41696394/kit.css?token=8c12879507 (205743 bytes)
-  - 200 https://firebase.googleapis.com/v1alpha/projects/-/apps/1:524333022195:web:63664a4dd5b49774477086/webConfig (355 bytes)
-  - 200 https://firebaseinstallations.googleapis.com/v1/projects/rk9-project-2/installations (622 bytes)
-  - 204 https://www.google-analytics.com/g/collect?v=2&tid=G-G4JCEPVKW6&gtm=45je6ca0v883771317za208zd883771317xf1&_p=1797274815345&gcd=13l3l3l3l1l1&npa=0&dma=0&_fid=fkqKD5KsXv3Zg_9bDPVW3N&cid=300157676.1797274815&frm=0&pscdl=noapi&rcb=8&sr=1280x720&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uam=&uamb=0&uap=Windows&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115938465~115938469~119860442~120213116~120385423~124706729~124706737~124896445&sid=1797274815&sct=1&seg=0&dl=https%3A%2F%2Fwww.rk9.gg%2Froster%2FGD001-Hoo7UUNiVvyRG4&dt=Live%20Roster%20-%20RK9&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.origin=firebase&tfd=4235 (0 bytes)
-- enlaces (2), primeros 40:
-  - https://www.rk9.gg/roster/GD001-Hoo7UUNiVvyRG4#
-  - https://www.rk9.gg/tournaments
+- GET https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux -> 200
+- pairings html: 69559 bytes; ¿todas las rondas en el HTML? P2R16 presente: True
+- fragmento de una partida: 'class="row row-cols-3 match no-gutter complete"><div id="cell-2-16-22-1" class="col-5 text-center player player1 winner outcome   "><span class="name">Javier<br> Varela [ES]<br></span><span class="record" data-wins="13" data-losses="2" data-ties="0">(14-2-0)</span><br></div><div id="cell-2-16-22-3" class="col-2 text-center "> Table<br><span class="tablenumber "> 22 </span><br></div><div id="cell-2-16-22-2" class="col-5 text-center player player2  loser  "><span class="name">Jude Gerard<br> Lee Wei Cong [SG]<br></span><span class="record" data-wins="13" data-losses="2" data-ties="0">(13-3-0)</span><br></div></div></div> <div class="tab-pane fade" id="P2-standings" role="tabpanel" aria-labelledby="P2-standings-tab"> 1. Javier Varela [ES] <br> 2. Jude Gerard Lee Wei Cong [SG] <br> 3. Michael Kelsch [DE] <br> 4. Ko Tsukide [UK] <br> 5. Liam Chatterjee [DE] <br> 6. Nikola Zirdum [LU] <br> 7. Dennis Komen [DE] <br> 8. Alex Soto [ES] <br> 9. Naoya Takasago [UK] <br> 10. Víctor Medina [ES] <br> 11. Sebastian Liu Li [NL] <br> 12. Flavio Del Pidio [IT] <br> 13. Francesco Pio Pero [IT] <br> 14. Taran Birdee [UK] <br> 15. Lorenzo Colombo [IT] <br> 16. Marco Hemantha Kaludura Silva [IT] <br> 17. Leonardo Bonanomi [IT] <br> 18. Alberto Noguerol [ES] <br> 19. Jonne Veenstra [NL] <br> 20. Fabian Kuhl [DE] <br> 21. Amin Lehna [IT] <br> 22. Emanuele Briganti [IT] <br> 23. Eduardo Cunha [PT] <br> 24. Federico Camporesi [IT] <br> 25. Simone Sanvito [IT] <br> 26. Nikolaj Høj Nielsen [DK] <br> 27. Oliver Gausden [UK] <br> 28. Mattie Morgan [IE] <br> 29. Michał Kwiatkowski [PL] <br> 30. Gabriele Karol Lopez [IT] <br> 31. Charalampos Frimas [GR] <br> 32. Rahim Farzan [DE] <br> 33. Yannick Otting [DE] <br> 34. Iván Pérez [ES] <br> 35. Alessandro Bugari [IT] <br> 36. Federico Masu [IT] <br> 37. Roi Gómez García [ES] <br> 38. Danilo Modugno [IT] <br> 39. Vikram Thiagarajan [UK] <br> 40. Juan Manuel Odriozola [ES] <br> 41. Alejandro Iglesias [ES] <br> 42. Nico Davide Cognetta [IT] <br> 43. Benji Clemente Barreda [ES] <br> 44. Davide Fazio [IT] <br> 45. George Langford [UK] <br> 46. Nils Dunlop [SE] <br> 47. Hermann Krumrey [DE] <br> 48. Rob Akershoek [NL] <br> 49. Justin Cerioni [IT] <br> 50. Máximo Beas Martínez [ES] <br> 51. Jorge Hernández Acosta [ES] <br> 52. Graham Oxley [UK] <br> 53. Louis Fontvieille [FR] <br> 54. Khaled Abusaada [ES] <br> 55. Donald Smith [FI] <br> 56. Daniele Kaygorodova [IT] <br> 57. Minh Duc Invernizzi [IT] <br> 58. Nicolo&#39; Venturin [IT] <br> 59. James'
+- GET https://www.rk9.gg/roster/GD002-0AEzTp3tRJXkux -> 200
+- roster html: 1657610 bytes; enlaces a teamlist: 804; ejemplos: ['/teamlist/public/GD002-0AEzTp3tRJXkux/08wAVBzSNFQH6ihhnu1r', '/teamlist/public/GD002-0AEzTp3tRJXkux/0DUyEVC5gDbYm4teXb1d', '/teamlist/public/GD002-0AEzTp3tRJXkux/0HQWdGA7HLRpOVTc3I3f']
+- GET https://www.rk9.gg/teamlist/public/GD002-0AEzTp3tRJXkux/08wAVBzSNFQH6ihhnu1r -> 200
+- teamlist texto:  Team list for: ★Ren~ - RK9 img.sprite { width: 120px; height: 100px; object-fit: cover; } div.pokemon { border: 5px solid white; } .bg-light-green-50 { background-color: #f1f8e9; } div.featherlight-content { background: #545454 !important; } $(function() { firebase.auth().onAuthStateChanged(function(user) { window.user = user; if (user) { if (!Cookies.get('token')) { // Wait for the cookie to actually be set BEFORE reloading user.getIdToken().then(function(token) { Cookies.set('token', token, { domain: '.rk9.gg', sameSite: 'lax', path: '/', expires: 1/24 }); if (window.location.pathname !== "/login") { location.reload(); } }); } present(user); } else { // Clean up listener if user is signed out if (window.presenceConnectedRef) { window.presenceConnectedRef.off(); window.presenceConnectedRef = null; } } }); firebase.auth().onIdTokenChanged(function(user) { if (user) { user.getIdToken().then(function(token) { if (token !== Cookies.get('token')) { Cookies.set('token', token, { domain: '.rk9.gg', sameSite: 'lax', path: '/', expires: 1/24 }); } }); } }); $("a.logout").on("click", function(event) { event.preventDefault(); var href = $(this).attr("href") || "/"; if (confirm("Are you sure you want to sign out?")) { var currentUser = firebase.auth().currentUser; if (window.presenceConnectedRef) { window.presenceConnectedRef.off(); window.presenceConnectedRef = null; } // Mark user offline cleanly before signing out var signOutPromise = currentUser ? firebase.database().ref('/status/' + currentUser.uid).set({ state: 'offline', last_changed: firebase.database.ServerValue.TIMESTAMP }).catch(function() {}) : Promise.resolve(); signOutPromise.then(function() { Cookies.remove('token', { domain: '.rk9.gg', sameSite: 'lax', path: '/' }); Cookies.remove('token', { sameSite: 'lax', path: '/' }); return firebase.auth().signOut(); }).then(function() { window.location.href = href; }); } }); // Safely check/refresh the auth cookie when returning to an idle tab (without re-binding RTDB listeners) window.addEventListener('focus', function() { var currentUser = firebase.auth().currentUser; if (currentUser) { currentUser.getIdToken().then(function(token) { if (token !== Cookies.get('token')) { Cookies.set('token', token, { domain: '.rk9.gg', sameSite: 'lax', path: '/', expires: 1/24 }); } }); } }); }); function imgError(image) { image.onerror = ""; image.src = "https://storage.googleapis.com/files.rk9labs.com/sprites/broadcast/000_000.png"; return true } $(document).ready(function() { $("button.translate").on('click', function() { var lang = $(this).text(); $("div.translation").hide(); $("button.translate").removeClass('btn-warning'); $(".translation.lang-" + lang).show(); $(this).addClass('btn-warning'); }); $("button.translate#button-EN").click(); $.featherlight.defaults.closeOnClick = 'anywhere'; }); .dropdown-item:hover, .dropdown-item:focus { background-color: #E67635; /* palette 14 - orange-400 */ } .dropdown-item.active, .dropdown-item:active { background-color: #E
