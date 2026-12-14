@@ -97,7 +97,7 @@ table.wk td,table.wk th{padding:4px 6px}
 .cards,.sortbtn,.bottombar,#sortsheet,#backdrop,.grab{display:none}
 @media (max-width:760px){
   body{font-size:15px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-  header{position:sticky;top:0;z-index:20;padding:12px 14px;align-items:center;flex-wrap:nowrap;transition:padding .2s}
+  header{position:fixed;top:0;left:0;right:0;z-index:20;padding:12px 14px;align-items:center;flex-wrap:nowrap;transition:padding .2s}
   .logo{width:48px;height:48px;transition:all .2s}
   h1{font-size:20px;transition:font-size .2s}
   .sub{font-size:12px;line-height:1.3}

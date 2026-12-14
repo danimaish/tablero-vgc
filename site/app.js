@@ -93,7 +93,22 @@ function setupMobile() {
     if (state.scope === "ladder") { state.scope = "torneos"; state.view = v; state.reg = null; load(); scrollTo(0, 0); return; }
     state.view = v; state.shown = 100; state.selected = null; state.sort = { key: "teams", asc: false }; render(); scrollTo(0, 0);
   });
-  addEventListener("scroll", () => document.body.classList.toggle("compact", scrollY > 40), { passive: true });
+  // cabecera fija en móvil: se reserva su altura completa para que encoger no mueva la página,
+  // y se usan dos umbrales distintos para que no parpadee
+  const head = $("header");
+  const reserve = () => {
+    if (!isMobile()) { document.body.style.paddingTop = ""; return; }
+    const was = document.body.classList.contains("compact");
+    document.body.classList.remove("compact");
+    document.body.style.paddingTop = head.offsetHeight + "px";
+    if (was) document.body.classList.add("compact");
+  };
+  reserve(); addEventListener("resize", reserve); MOBILE.addEventListener("change", reserve);
+  addEventListener("scroll", () => {
+    const c = document.body.classList.contains("compact");
+    if (!c && scrollY > 80) document.body.classList.add("compact");
+    else if (c && scrollY < 10) document.body.classList.remove("compact");
+  }, { passive: true });
 }
 function paintSort() {
   const opts = state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : SORTS;
