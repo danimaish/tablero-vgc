@@ -1,7 +1,4 @@
-- GET https://circuit.victoryroad.pro/tournament/vr-dec26 -> 200 1181850B text/html; charset=utf-8
-  battlefy links: ['battlefy.com/victoryroad/victory-road-december-challenge-1/6b19a92054f255001aa7b44c/info?infoTab=details']
-  inicio: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>VR December Challenge #1 · VR Circuit 2027</title>\n<meta name="description" content="Full standings for VR December Challenge #1: 280 players from 42 countries, with teams and records.">\n<meta property="og:title" content="VR December Challenge #1 · VR Circuit 2027">\n<meta property="og:description" content="Full standings for VR December Challenge #1: 280 players from 42 countries, with teams and records.">\n<meta property="og:type" content="website">\n<meta p'
-- GET https://circuit.victoryroad.pro/tournament/vr-nov26 -> 200 960697B text/html; charset=utf-8
-  battlefy links: ['battlefy.com/victoryroad/victory-road-november-challenge-1/6ae8d0b7e6c678001939ed17/info?infoTab=details']
-  inicio: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>VR November Challenge #1 · VR Circuit 2027</title>\n<meta name="description" content="Full standings for VR November Challenge #1: 224 players from 42 countries, with teams and records.">\n<meta property="og:title" content="VR November Challenge #1 · VR Circuit 2027">\n<meta property="og:description" content="Full standings for VR November Challenge #1: 224 players from 42 countries, with teams and records.">\n<meta property="og:type" content="website">\n<meta p'
-- GET https://dtmwra1jsgyb0.cloudfront.net/tournaments/6ae8d0b7e6c678001939ed17 -> 403 68B application/json; charset=utf-8
+- https://circuit.victoryroad.pro/tournament/vr-dec26/pairings -> 200 674852B
+  scripts: []
+- https://circuit.victoryroad.pro/tournament/vr-dec26 -> 200 1181850B
+  scripts: []
