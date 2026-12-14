@@ -158,7 +158,7 @@ function render() {
 }
 
 function setsHTML(r) {
-  const list = (title, arr) => `<div><h4>${title}</h4>${(arr || []).map(([x, p]) =>
+  const list = (title, arr) => `<div><h4>${title}</h4>${(arr || []).filter(([, p]) => p >= 0.5).map(([x, p]) =>
     `<div class="sl"><b>${x}</b><span class="bar"><i style="width:${p}%"></i></span><span>${pct(p)}</span></div>`).join("") || '<p class="hint">Sin datos</p>'}</div>`;
   return `<div class="sets">${list("Objetos", r.items)}${list("Movimientos", r.moves)}${list("Habilidades", r.abilities)}</div>`;
 }
