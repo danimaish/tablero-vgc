@@ -12,7 +12,7 @@ import json
 import pathlib
 import re
 
-from normalize import is_valid, species_name
+from normalize import is_valid, limitless_regulation, species_name
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -49,6 +49,8 @@ def load_events():
     for src in ("pokedata", "limitless", "pokestats"):
         for p in sorted((RAW / src).glob("*.json")):
             ev = json.loads(p.read_text())
+            if src == "limitless":                  # reclasifica por el nombre (Limitless aún no tiene código M-D)
+                ev["regulation"] = limitless_regulation(ev["name"], ev["regulation"])
             for t in ev["teams"].values():          # vuelve a normalizar por si cambian las reglas de nombres
                 for m in t["mons"]:
                     m["species"] = species_name(m["species"])

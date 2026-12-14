@@ -17,7 +17,7 @@ import time
 
 import requests
 
-from normalize import species_name
+from normalize import limitless_regulation, species_name
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -156,8 +156,8 @@ def fetch_limitless():
             break
         for t in ts:
             date = (t.get("date") or "")[:10]
-            fmt = t.get("format") or ""
-            if date < START or (t.get("players") or 0) < MIN_PLAYERS or not re.fullmatch(r"M-[A-Z]", fmt):
+            fmt = limitless_regulation(t.get("name"), t.get("format"))
+            if date < START or (t.get("players") or 0) < MIN_PLAYERS or not fmt:
                 continue
             if have("limitless", t["id"]):
                 continue
@@ -199,6 +199,13 @@ def fetch_limitless():
 PS = "https://pokestats.top/api/championships/"
 
 
+def winner(ev):
+    for t in ev["teams"].values():
+        if t.get("placing") == 1:
+            return (t.get("name") or "").strip().lower()
+    return None
+
+
 def fetch_pokestats():
     pd_ids = {p.stem for p in (RAW / "pokedata").glob("*.json")}
     ll = [json.loads(p.read_text()) for p in (RAW / "limitless").glob("*.json")]
@@ -212,8 +219,9 @@ def fetch_pokestats():
                 continue
             if eid.split("-")[0] in pd_ids:          # ya lo tenemos con rondas desde pokedata
                 continue
-            if any(x["date"] == e["start_date"] and abs((x["players"] or 0) - e["players"]) <= 3 for x in ll):
-                continue                              # ya lo tenemos desde Limitless
+            if any(x["date"] == e["start_date"] and abs((x["players"] or 0) - e["players"]) <= 3
+                   and winner(x) == (e.get("winner") or "").strip().lower() for x in ll):
+                continue                              # ya lo tenemos desde Limitless (mismo día, tamaño y campeón)
             print(f"pokestats {eid} {e['name']} {e['start_date']} {e['players']}")
             st = get(PS + f"{eid}/standings").json()["data"]
             teams = {}

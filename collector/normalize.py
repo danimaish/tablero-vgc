@@ -48,3 +48,12 @@ def species_name(name):
     if re.fullmatch(r"[a-z0-9-]+", name):            # ids de Limitless: "raichu", "arcanine-hisui"
         name = "-".join(p.capitalize() for p in name.split("-"))
     return name
+
+
+def limitless_regulation(name, fmt):
+    """Limitless todavía no tiene código M-D: muchos torneos de M-D salen como CUSTOM o M-C.
+    Si el nombre dice la regulación, manda el nombre; si no, el código de formato."""
+    m = re.search(r"(?<![A-Za-z])(?:reg(?:ulation)?\.?\s*)?M\s*[-/ ]?\s*([A-F])(?![A-Za-z])", name or "", re.I)
+    if m and (re.search(r"reg|m\s*[-/]", m.group(0), re.I) or m.group(0).upper().replace(" ", "") in ("MD", "MC", "MB", "MA")):
+        return "M-" + m.group(1).upper()
+    return fmt if re.fullmatch(r"M-[A-Z]", fmt or "") else None
