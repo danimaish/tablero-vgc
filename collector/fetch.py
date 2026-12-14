@@ -277,7 +277,7 @@ def fetch_vrcircuit():
             same = [e for e in ps_cache[reg.group(1)] if e["start_date"] == date and abs(e["players"] - len(J)) <= 3]
             if same:
                 for p in get(PS + f"{same[0]['id']}/standings").json()["data"]:
-                    sets[p["player"].strip().lower()] = {species_name(x["pokemon"]): x for x in p.get("pokemons") or []}
+                    sets[p["player"].split("\n")[0].strip().lower()] = {species_name(x["pokemon"]): x for x in p.get("pokemons") or []}
         except Exception as e:
             print(f"  sin sets de pokestats: {e!r}", file=sys.stderr)
         teams = {}

@@ -20,6 +20,9 @@ def is_valid(name):
     """False para entradas basura (naturalezas, huecos vacíos) que algunas fuentes cuelan como especie."""
     if not name or name == "?":
         return False
+    # basura de algunas fuentes: trozos de HTML o títulos de páginas de pastes
+    if len(name) > 30 or not re.fullmatch(r"[A-Z][A-Za-z0-9 .'’:%-]*", name):
+        return False
     base = name.replace(" Nature", "")
     return base not in NATURES
 
@@ -34,7 +37,7 @@ def display_to_id(name):
     name = re.sub(r"\s+-F$", "-F", name)
     if name == "Eternal Flower Floette":
         return "Floette-Eternal"
-    if name == "Low Key Toxtricity":
+    if name in ("Low Key Toxtricity", "Toxtricity-Low-Key"):
         return "Toxtricity"
     m = re.match(r"^Paldean Tauros (\w+) Breed$", name)
     if m:
