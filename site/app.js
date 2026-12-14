@@ -50,11 +50,66 @@ function setupTip() {
   addEventListener("scroll", () => tip.hidden = true, true);
 }
 
+const MOBILE = matchMedia("(max-width: 760px)");
+const isMobile = () => MOBILE.matches;
+const deltaTxt = d => d == null ? "–" : (d > 0 ? "▲ +" : d < 0 ? "▼ " : "") + d.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+
+// ----- móvil: hojas inferiores (ficha y ordenar/filtrar) -----
+function openSheet(id) { closeSheets(); $(id).classList.add("up"); $("#backdrop").hidden = false; document.body.classList.add("sheet-open"); }
+function closeSheets() {
+  document.querySelectorAll(".sheet.up").forEach(s => { s.classList.remove("up"); s.style.transform = ""; });
+  $("#backdrop").hidden = true; document.body.classList.remove("sheet-open");
+}
+function swipeToClose(sheet) {
+  let y0 = null, dy = 0;
+  sheet.addEventListener("touchstart", e => {
+    if (!isMobile()) return;
+    const onGrab = e.target.closest(".grab");
+    y0 = (onGrab || sheet.scrollTop <= 0) ? e.touches[0].clientY : null; dy = 0;
+  }, { passive: true });
+  sheet.addEventListener("touchmove", e => {
+    if (y0 == null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy > 0) { sheet.style.transition = "none"; sheet.style.transform = `translateY(${dy}px)`; }
+  }, { passive: true });
+  sheet.addEventListener("touchend", () => {
+    if (y0 == null) return;
+    sheet.style.transition = ""; sheet.style.transform = "";
+    if (dy > 90) closeSheets();
+    y0 = null;
+  });
+}
+const SORTS = [["teams", false, "Más equipos"], ["usage", false, "Más uso"], ["winrate", false, "Mayor % de victoria"], ["winrate", true, "Menor % de victoria"],
+  ["games", false, "Más partidas"], ["delta", false, "▲ Lo que más sube"], ["delta", true, "▼ Lo que más baja"], ["sd", false, "Más variación"]];
+function setupMobile() {
+  swipeToClose($("#detail-card")); swipeToClose($("#sortsheet"));
+  $("#backdrop").onclick = closeSheets;
+  document.querySelectorAll(".sheet .x").forEach(b => b.onclick = closeSheets);
+  $("#sortbtn").onclick = () => { paintSort(); openSheet("#sortsheet"); };
+  $("#q2").oninput = e => { $("#q").value = e.target.value; state.q = e.target.value.trim().toLowerCase(); state.shown = 100; render(); };
+  document.querySelectorAll("#bottombar button").forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    if (v === "ladder") { if (state.scope !== "ladder") { state.scope = "ladder"; state.reg = null; load(); } return; }
+    if (state.scope === "ladder") { state.scope = "torneos"; state.view = v; state.reg = null; load(); scrollTo(0, 0); return; }
+    state.view = v; state.shown = 100; state.selected = null; state.sort = { key: "teams", asc: false }; render(); scrollTo(0, 0);
+  });
+  addEventListener("scroll", () => document.body.classList.toggle("compact", scrollY > 40), { passive: true });
+}
+function paintSort() {
+  const opts = state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : SORTS;
+  $("#sortopts").innerHTML = opts.map(([k, a, l], i) =>
+    `<button data-i="${i}" class="${state.sort.key === k && !!state.sort.asc === a ? "on" : ""}">${l}</button>`).join("");
+  $("#sortopts").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const [k, a] = opts[+b.dataset.i]; state.sort = { key: k, asc: a }; state.shown = 100; render(); closeSheets(); scrollTo(0, 0);
+  });
+  $("#q2").value = $("#q").value;
+}
+
 async function getJSON(url) { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(url); return r.json(); }
 
 function setupTheme() {
   const btn = $("#theme");
-  const paint = () => btn.textContent = document.documentElement.dataset.theme === "dark" ? "☀ Modo claro" : "☾ Modo oscuro";
+  const paint = () => btn.innerHTML = document.documentElement.dataset.theme === "dark" ? '☀<span class="lbl"> Modo claro</span>' : '☾<span class="lbl"> Modo oscuro</span>';
   btn.onclick = () => {
     const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = t;
@@ -67,6 +122,7 @@ function setupTheme() {
 async function init() {
   setupTheme();
   setupTip();
+  setupMobile();
   [index, ladder] = await Promise.all([getJSON("data/index.json"), getJSON("data/ladder.json").catch(() => ({}))]);
   $("#updated").textContent = "actualizado " + index.updated;
   const p = new URLSearchParams(location.hash.slice(1));
@@ -75,7 +131,7 @@ async function init() {
   state.reg = p.get("r");
   document.querySelectorAll("#scope button").forEach(b => b.onclick = () => { state.scope = b.dataset.scope; state.reg = null; state.view = "pokemon"; load(); });
   document.querySelectorAll("#view button").forEach(b => b.onclick = () => { if (b.disabled) return; state.view = b.dataset.view; state.shown = 100; state.selected = null; state.sort = { key: "teams", asc: false }; render(); });
-  $("#q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); state.shown = 100; render(); };
+  $("#q").oninput = e => { $("#q2").value = e.target.value; state.q = e.target.value.trim().toLowerCase(); state.shown = 100; render(); };
   $("#more").onclick = () => { state.shown += 200; render(); };
   document.querySelectorAll("[data-trend]").forEach(b => b.onclick = () => {
     state.sort = { key: "delta", asc: b.dataset.trend === "down" }; state.shown = 100; render();
@@ -166,6 +222,14 @@ function render() {
     return `<tr data-k="${k}" class="${state.selected === k ? "sel" : ""} ${open ? "open" : ""}">${cells}</tr>` +
       (open ? `<tr class="expand"><td colspan="${cols.length}">${setsHTML(r)}</td></tr>` : "");
   }).join("");
+  $("#cards").innerHTML = rows.slice(0, state.shown).map(r => cardHTML(r, maxUsage)).join("") || `<p class="hint">Sin resultados.</p>`;
+  $("#cards").querySelectorAll(".mcard").forEach(c => c.onclick = () => {
+    const k = c.dataset.k;
+    select(k, rows.find(r => r.core.join(" + ") === k));
+  });
+  const lab = (state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : SORTS).find(([k, a]) => k === state.sort.key && a === !!state.sort.asc);
+  $("#sortlbl").textContent = (lab ? lab[2] : "Ordenar") + (state.q ? ` · "${state.q}"` : "");
+  document.querySelectorAll("#bottombar button").forEach(b => b.classList.toggle("on", state.scope === "ladder" ? b.dataset.v === "ladder" : b.dataset.v === state.view));
   $("#tbl tbody").innerHTML = body || `<tr><td colspan="${cols.length}" class="hint">Sin resultados.</td></tr>`;
   $("#more").hidden = rows.length <= state.shown;
   $("#more").textContent = `Ver más (${fmt(rows.length - state.shown)} restantes)`;
@@ -178,6 +242,20 @@ function render() {
   if (!state.selected) $("#detail").innerHTML = state.scope === "ladder"
     ? `<p class="hint">El ladder solo da uso y compañeros. El % de victoria y los matchups salen de los torneos.</p>`
     : `<p class="hint">Pulsa una fila para ver contra qué gana y contra qué pierde.</p>`;
+}
+
+function cardHTML(r, maxUsage) {
+  const k = r.core.join(" + ");
+  const multi = r.core.length > 1;
+  const top = `<div class="mc-top"><span class="rk">${r.rank}</span>${multi ? icons(r.core) : mons(r.core)}</div>` +
+    (multi ? `<div class="mc-names">${r.core.join(" · ")}</div>` : "");
+  if (state.scope === "ladder") return `<div class="mcard" data-k="${k}">${top}<div class="mc-stats"><div><b>${pct(r.usage)}</b><span>uso</span></div>` +
+    `<div class="mc-wide">${icons((r.teammates || []).slice(0, 5).map(t => t[0]))}<span>compañeros</span></div></div></div>`;
+  return `<div class="mcard ${state.selected === k ? "sel" : ""}" data-k="${k}">${top}<div class="mc-stats">` +
+    `<div><b>${pct(r.usage)}</b><span>uso · ${fmt(r.teams)} eq.</span><i class="bar"><i style="width:${100 * r.usage / maxUsage}%"></i></i></div>` +
+    `<div><b class="wr ${wrClass(r.winrate)}">${pct(r.winrate)}</b><span>victoria · ${fmt(r.games)} part.</span></div>` +
+    `<div class="mc-trend">${spark(r.weekly)}<b class="delta ${r.delta > 0 ? "up" : r.delta < 0 ? "down" : ""}">${deltaTxt(r.delta)}</b></div>` +
+    `</div></div>`;
 }
 
 function spark(series) {
@@ -239,15 +317,17 @@ async function select(k, row) {
     state.selected = k;
     $("#detail").innerHTML = `<h3>${mons(row.core)}</h3><p class="meta">Uso en ladder: ${pct(row.usage)}</p><h4>Compañeros más comunes</h4>` +
       `<table><tbody>${row.teammates.map(t => `<tr><td>${mon(t[0])}</td></tr>`).join("")}</tbody></table>`;
-    render(); return;
+    render(); if (isMobile()) openSheet("#detail-card"); return;
   }
   state.selected = k;
+  if (isMobile()) { document.querySelectorAll(".mcard").forEach(c => c.classList.toggle("sel", c.dataset.k === k)); openSheet("#detail-card"); }
   document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.k === k));
   const url = `data/${slug(state.reg)}/m/${shardOf(k, summary.shards || 256)}.json`;
   $("#detail").innerHTML = `<p class="hint">Cargando…</p>`;
   try { shardCache[url] = shardCache[url] || await getJSON(url); } catch { shardCache[url] = {}; }
   const m = shardCache[url][k];
   let html = `<h3>${mons(row.core)}</h3><p class="meta">${fmt(row.teams)} equipos · ${pct(row.usage)} de uso · ${pct(row.winrate)} de victorias en ${fmt(row.w + row.l + row.t)} partidas</p>` + weeklyHTML(row).replace("<div>", '<div class="wkbox">');
+  if (isMobile() && state.view === "pokemon") html += `<details class="setsbox"><summary><h4>Objetos, movimientos y habilidades</h4></summary>${setsHTML(row)}</details>`;
   if (!m) {
     const few = row.teams < (summary.min_teams_mu || 5);
     $("#detail").innerHTML = html + `<p class="hint">${few

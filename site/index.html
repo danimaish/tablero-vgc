@@ -42,6 +42,7 @@
     </nav>
     <span class="trendbtns"><button data-trend="up">▲ Lo que más sube</button><button data-trend="down">▼ Lo que más baja</button></span>
     <input id="q" type="search" placeholder="Buscar Pokémon (ej. Incineroar, Rillaboom)">
+    <button id="sortbtn" class="sortbtn">⇅ <span id="sortlbl">Ordenar</span><span class="muted"> · filtrar</span></button>
   </section>
   <p class="notice" id="notice" hidden></p>
   <div id="kpis" class="kpis"></div>
@@ -49,10 +50,12 @@
   <div class="layout">
     <section class="card">
       <table id="tbl"><thead></thead><tbody></tbody></table>
+      <div id="cards" class="cards"></div>
       <button id="more" class="more" hidden>Ver más</button>
     </section>
-    <aside class="card detail" id="detail">
-      <p class="hint">Pulsa una fila para ver sus objetos, movimientos y contra qué gana o pierde.</p>
+    <aside class="card detail sheet" id="detail-card">
+      <div class="grab"><i></i><button class="x" aria-label="Cerrar">✕</button></div>
+      <div id="detail"><p class="hint">Pulsa una fila para ver sus objetos, movimientos y contra qué gana o pierde.</p></div>
     </aside>
   </div>
 
@@ -66,6 +69,17 @@
   Datos de torneos: <a href="https://pokedata.ovh/standings2/">pokedata.ovh</a> (RK9), <a href="https://play.limitlesstcg.com/">Limitless</a> (100+ jugadores) y <a href="https://pokestats.top/championships/">pokestats.top</a> (Victory Road).
   Ladder: <a href="https://www.smogon.com/stats/">estadísticas de Showdown</a>, corte 1760. Se actualiza cada día a las 7:00 (hora de Madrid).
 </footer>
+<div id="backdrop" hidden></div>
+<section class="sheet" id="sortsheet">
+  <div class="grab"><i></i><button class="x" aria-label="Cerrar">✕</button></div>
+  <h4>Buscar</h4>
+  <input id="q2" type="search" placeholder="Ej. Incineroar, Rillaboom">
+  <h4>Ordenar por</h4>
+  <div id="sortopts" class="sortopts"></div>
+</section>
+<nav id="bottombar" class="bottombar">
+  <button data-v="pokemon">Pokémon</button><button data-v="pairs">Parejas</button><button data-v="trios">Tríos</button><button data-v="quads">Cuartetos</button><button data-v="ladder">Ladder</button>
+</nav>
 <script src="app.js?v=__V__"></script>
 </body>
 </html>
