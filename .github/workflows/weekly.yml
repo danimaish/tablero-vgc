@@ -38,6 +38,13 @@ jobs:
         with: { path: site }
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Esperar y reintentar la publicación si falló
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
