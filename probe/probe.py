@@ -75,7 +75,7 @@ def smogon():
 
 
 # ---------- Páginas con JavaScript ----------
-def browse(url, tag, link_filter=None):
+def browse(url, tag, link_filter=None, action=None):
     from playwright.sync_api import sync_playwright
     captured = []
     with sync_playwright() as pw:
@@ -84,16 +84,24 @@ def browse(url, tag, link_filter=None):
 
         def on_resp(resp):
             ct = resp.headers.get("content-type", "")
-            if "json" in ct or resp.url.endswith(".json"):
+            if "json" in ct or resp.url.endswith(".json") or resp.request.resource_type in ("xhr", "fetch"):
                 try:
                     body = resp.text()
                 except Exception:
                     body = ""
-                captured.append({"url": resp.url, "status": resp.status, "len": len(body), "head": body[:1500]})
+                captured.append({"url": resp.url, "status": resp.status, "len": len(body), "head": body[:6000]})
 
         page.on("response", on_resp)
         page.goto(url, wait_until="networkidle", timeout=90_000)
         page.wait_for_timeout(3000)
+        if action:
+            try:
+                action(page)
+                page.wait_for_load_state("networkidle", timeout=60_000)
+                page.wait_for_timeout(3000)
+                report.append(f"- tras la acción, URL: {page.url}")
+            except Exception as e:
+                report.append(f"- la acción falló: {e!r}"[:500])
         text = page.inner_text("body")[:3000]
         links = page.eval_on_selector_all("a[href]", "els => els.map(e => e.href)")
         b.close()
@@ -107,32 +115,50 @@ def browse(url, tag, link_filter=None):
     for c in captured[:15]:
         report.append(f"  - {c['status']} {c['url']} ({c['len']} bytes)")
     report.append(f"- enlaces ({len(links)}), primeros 40:")
-    report += [f"  - {l}" for l in links[:40]]
+    report.extend(f"  - {l}" for l in links[:40])
     return links
 
 
 def pokedata():
+    for u in ["https://pokedata.ovh/standings2/1000080", "https://www.pokedata.ovh/standings2/1000080"]:
+        try:
+            r = get(u)
+            report.append(f"- html ({len(r.text)} bytes): {r.text[:800]!r}")
+            scripts = re.findall(r'src="([^"]+)"', r.text)
+            report.append(f"- scripts: {scripts[:10]}")
+        except Exception as e:
+            report.append(f"- error: {e!r}")
     links = browse("https://pokedata.ovh/standings2/1000080", "pokedata")
-    sub = [l for l in links if "pokedata" in l and l.rstrip("/") != "https://pokedata.ovh/standings2/1000080"]
-    for l in sub[:2]:
+    sub = [l for l in links if "pokedata" in l and "1000080" in l and l.rstrip("/") != "https://pokedata.ovh/standings2/1000080"]
+    for i, l in enumerate(sub[:3]):
         report.append(f"\n### Subpágina {l}")
-        browse(l, "pokedata_sub" + str(sub.index(l)))
+        browse(l, f"pokedata_sub{i}")
 
 
 def pokestats():
-    links = browse("https://pokestats.top/championships/", "pokestats")
-    sub = [l for l in links if "pokestats.top" in l and "championships/" in l and not l.rstrip("/").endswith("championships")]
-    if sub:
-        report.append(f"\n### Subpágina {sub[0]}")
-        browse(sub[0], "pokestats_sub")
+    regs = get("https://pokestats.top/api/championships/reg/Champions%20Reg.M-C").json()["data"]
+    save("pokestats_mc_events.json", regs)
+    report.append(f"- eventos M-C: {len(regs)}; ejemplos: " + "; ".join(f"{e['id']} {e['name']} ({e['players']})" for e in regs[:8]))
+    big = sorted(regs, key=lambda e: -e["players"])[0]
+    report.append(f"- abro el evento más grande: {big['name']}")
+
+    def act(page):
+        page.get_by_text("Reg.M-C").first.click()
+        page.wait_for_timeout(3000)
+        page.get_by_text(big["name"]).first.click()
+        page.wait_for_timeout(5000)
+        # intentar abrir el primer jugador
+        page.locator("table tr, [class*=row], [class*=player]").nth(1).click()
+
+    browse("https://pokestats.top/championships/", "pokestats", action=act)
 
 
 def rk9():
-    links = browse("https://rk9.gg/events/pokemon", "rk9", r"rk9\.gg/(event|tournament|pairings|roster)")
-    pair = [l for l in links if "/pairings/" in l or "/roster/" in l]
-    for l in pair[:2]:
+    links = browse("https://rk9.gg/event/pokemon-gdansk-2027", "rk9", r"rk9\.gg")
+    pair = [l for l in links if re.search(r"/(pairings|roster|tournament)/", l)]
+    for i, l in enumerate(pair[:3]):
         report.append(f"\n### Subpágina {l}")
-        browse(l, "rk9_sub" + str(pair.index(l)))
+        browse(l, f"rk9_sub{i}", r"rk9\.gg/(pairings|roster|teamlist|tournament)")
 
 
 for title, fn in [("Limitless (API)", limitless), ("Smogon (ladder)", smogon),
