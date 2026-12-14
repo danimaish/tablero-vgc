@@ -10,5 +10,4 @@ for name, url in [("pairings", "https://circuit.victoryroad.pro/tournament/vr-de
     (OUT / f"vr_{name}.html").write_text(r.text)
     scripts = sorted(set(re.findall(r'src="([^"]+\.js[^"]*)"', r.text)))
     rep.append(f"  scripts: {scripts[:10]}")
-    rep.append(f"  fetch/api: {sorted(set(re.findall(r'[\"\\'](/api/[^\"\\']+)', r.text)))[:20]}")
 (OUT / "vr_report.md").write_text("\n".join(rep)); print("\n".join(rep))
