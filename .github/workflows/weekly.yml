@@ -1,7 +1,7 @@
-name: Actualización semanal
+name: Actualización diaria
 on:
   schedule:
-    - cron: "0 6 * * 1"     # lunes 06:00 UTC (07:00 en Madrid)
+    - cron: "0 6 * * *"     # cada día a las 06:00 UTC (07:00 en Madrid)
   workflow_dispatch:
   push:
     branches: [main]
@@ -29,7 +29,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
-          git commit -m "Actualización semanal de datos [skip ci]" || exit 0
+          git commit -m "Actualización diaria de datos [skip ci]" || exit 0
           git pull --rebase && git push
       - name: Calcular estadísticas
         run: cd collector && python stats.py

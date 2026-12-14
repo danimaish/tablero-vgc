@@ -4,13 +4,30 @@ const state = { scope: "torneos", view: "pokemon", reg: null, q: "", sort: { key
 let index, ladder, summary, shardCache = {};
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const spriteId = n => n.toLowerCase().replace(/[^a-z0-9-]/g, "");
+// Nombres de sprite de Showdown: especie sin signos + "-" + forma (ninetales-alola, kommoo, floette-eternal)
+const NO_FORME = ["Kommo-o", "Hakamo-o", "Jangmo-o", "Ho-Oh", "Porygon-Z", "Wo-Chien", "Chien-Pao", "Ting-Lu", "Chi-Yu", "Mr. Mime", "Mr. Rime", "Mime Jr.", "Type: Null"];
+const SPRITE_ALIAS = { "Floette": "floette-eternal" };   // en Champions todos los Floette son de Flor Eterna
+const toId = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+function spriteId(n) {
+  if (SPRITE_ALIAS[n]) return SPRITE_ALIAS[n];
+  if (NO_FORME.includes(n) || !n.includes("-")) return toId(n);
+  const i = n.indexOf("-");
+  return toId(n.slice(0, i)) + "-" + toId(n.slice(i + 1));
+}
+const SPRITE_DIRS = ["home-centered", "gen5", "dex"];
+function spriteFallback(img) {
+  const step = +(img.dataset.step || 0) + 1;
+  if (step >= SPRITE_DIRS.length) { img.style.visibility = "hidden"; return; }
+  img.dataset.step = step;
+  img.src = `https://play.pokemonshowdown.com/sprites/${SPRITE_DIRS[step]}/${img.dataset.id}.png`;
+}
 const fmt = n => n == null ? "–" : n.toLocaleString("es-ES");
 const pct = n => n == null ? "–" : n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
 const wrClass = w => w == null ? "" : w >= 53 ? "good" : w <= 47 ? "bad" : "";
 
 function mon(n) {
-  return `<span class="mon"><img loading="lazy" alt="" src="https://play.pokemonshowdown.com/sprites/gen5/${spriteId(n)}.png" onerror="this.style.visibility='hidden'">${n}</span>`;
+  const id = spriteId(n);
+  return `<span class="mon"><img loading="lazy" alt="" data-id="${id}" src="https://play.pokemonshowdown.com/sprites/${SPRITE_DIRS[0]}/${id}.png" onerror="spriteFallback(this)">${n}</span>`;
 }
 const mons = list => `<span class="mons">${list.map(mon).join("")}</span>`;
 

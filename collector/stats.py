@@ -61,7 +61,8 @@ def load_events():
 
 def team_cores(mons):
     names = sorted({m["species"] for m in mons})
-    return (names, list(itertools.combinations(names, 2)), list(itertools.combinations(names, 3)))
+    return (names, list(itertools.combinations(names, 2)), list(itertools.combinations(names, 3)),
+            list(itertools.combinations(names, 4)))
 
 
 def new_row():
@@ -71,7 +72,7 @@ def new_row():
 
 def build(reg, events):
     evs = [e for e in events if e.get("regulation") == reg]
-    rows = {1: collections.defaultdict(new_row), 2: collections.defaultdict(new_row), 3: collections.defaultdict(new_row)}
+    rows = {n: collections.defaultdict(new_row) for n in (1, 2, 3, 4)}
     n_teams = 0
     # matchups[core_key][("p"|"c", opp_key)] = [partidas, victorias, empates]
     mu = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
@@ -81,11 +82,11 @@ def build(reg, events):
         for pid, t in e["teams"].items():
             if len(t["mons"]) < 4:
                 continue
-            singles, pairs, trios = team_cores(t["mons"])
-            feats[pid] = (singles, pairs, trios)
+            singles, pairs, trios, quads = team_cores(t["mons"])
+            feats[pid] = (singles, pairs, trios, quads)
             n_teams += 1
             w, l, ti = t["record"]
-            for size, cores in ((1, [(s,) for s in singles]), (2, pairs), (3, trios)):
+            for size, cores in ((1, [(s,) for s in singles]), (2, pairs), (3, trios), (4, quads)):
                 for c in cores:
                     r = rows[size][c]
                     r["teams"] += 1
@@ -105,8 +106,8 @@ def build(reg, events):
                 continue
             n_matches += 1
             for me, opp, score in ((a, b, res), (b, a, 1 - res)):
-                s1, s2, s3 = feats[me]
-                o1, o2, _ = feats[opp]
+                s1, s2, s3, s4 = feats[me]
+                o1, o2, _, _ = feats[opp]
                 opp_feats = [("p", o) for o in o1] + [("c", key(o)) for o in o2]
                 for c in [(s,) for s in s1] + s2:
                     d = mu[key(c)]
@@ -115,7 +116,7 @@ def build(reg, events):
                         x[0] += 1
                         x[1] += score == 1
                         x[2] += score == 0.5
-                for c in s3:
+                for c in s3 + s4:
                     d = mu[key(c)]
                     for o in o1:
                         x = d[("p", o)]
@@ -149,7 +150,7 @@ def build(reg, events):
         "teams": n_teams, "matches": n_matches,
         "events": sorted(({"name": e["name"], "date": e["date"], "players": e["players"], "source": e["source"],
                            "url": e["url"], "rounds": bool(e["matches"])} for e in evs), key=lambda x: x["date"], reverse=True),
-        "pokemon": table(1), "pairs": table(2), "trios": table(3),
+        "pokemon": table(1), "pairs": table(2), "trios": table(3), "quads": table(4),
     }
     (d / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
 
@@ -163,7 +164,8 @@ def build(reg, events):
     for s, content in shards.items():
         (d / "m" / f"{s}.json").write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")))
     print(f"{reg}: {len(evs)} eventos, {n_teams} equipos, {n_matches} partidas, "
-          f"{len(summary['pokemon'])} Pokémon, {len(summary['pairs'])} parejas, {len(summary['trios'])} tríos")
+          f"{len(summary['pokemon'])} Pokémon, {len(summary['pairs'])} parejas, {len(summary['trios'])} tríos, "
+          f"{len(summary['quads'])} cuartetos")
     return {"regulation": reg, "slug": slug(reg), "events": len(evs), "teams": n_teams, "matches": n_matches}
 
 
