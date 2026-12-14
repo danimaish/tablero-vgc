@@ -3,10 +3,10 @@ import re
 
 FORMS = {
     "hisuian": "Hisui", "alolan": "Alola", "galarian": "Galar", "paldean": "Paldea",
-    "female": "F", "therian": "Therian", "bloodmoon": "Bloodmoon",
+    "female": "F", "eternal flower": "Eternal", "therian": "Therian", "bloodmoon": "Bloodmoon",
     "wellspring mask": "Wellspring", "hearthflame mask": "Hearthflame", "cornerstone mask": "Cornerstone",
 }
-IGNORE = {"eternal flower", "male", "unremarkable form", "incarnate forme", "teal mask", "normal form", "standard mode"}
+IGNORE = {"male", "unremarkable form", "incarnate forme", "teal mask", "normal form", "standard mode"}
 
 
 NATURES = {"Hardy", "Lonely", "Brave", "Adamant", "Naughty", "Bold", "Docile", "Relaxed", "Impish", "Lax",
@@ -33,7 +33,7 @@ def display_to_id(name):
     name = name.replace("♀", "-F").replace("♂", "").strip()
     name = re.sub(r"\s+-F$", "-F", name)
     if name == "Eternal Flower Floette":
-        return "Floette"
+        return "Floette-Eternal"
     if name == "Low Key Toxtricity":
         return "Toxtricity"
     m = re.match(r"^Paldean Tauros (\w+) Breed$", name)
@@ -70,8 +70,8 @@ def species_name(name):
     for base in COSMETIC:                            # formas solo estéticas: Tatsugiri-Curly...
         if name.startswith(base + "-"):
             return base
-    if name.lower() in ("floette-eternal", "floette-eternal-flower"):
-        return "Floette"
+    if name.lower() in ("floette", "floette-eternal", "floette-eternal-flower"):
+        return "Floette-Eternal"          # en Champions solo se usa el Floette de Flor Eterna
     if re.fullmatch(r"[a-z0-9-]+", name):            # ids de Limitless: "raichu", "arcanine-hisui"
         name = "-".join(p.capitalize() for p in name.split("-"))
     return name

@@ -6,7 +6,9 @@ let index, ladder, summary, shardCache = {};
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // Nombres de sprite de Showdown: especie sin signos + "-" + forma (ninetales-alola, kommoo, floette-eternal)
 const NO_FORME = ["Kommo-o", "Hakamo-o", "Jangmo-o", "Ho-Oh", "Porygon-Z", "Wo-Chien", "Chien-Pao", "Ting-Lu", "Chi-Yu", "Mr. Mime", "Mr. Rime", "Mime Jr.", "Type: Null"];
-const SPRITE_ALIAS = { "Floette": "floette-eternal" };   // en Champions todos los Floette son de Flor Eterna
+// sprites que Showdown no tiene: se sirven desde la propia página (site/sprites/)
+const LOCAL_SPRITES = { "Floette-Eternal": "sprites/floette-eternal.png" };
+const SPRITE_ALIAS = {};
 const toId = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 function spriteId(n) {
   if (SPRITE_ALIAS[n]) return SPRITE_ALIAS[n];
@@ -27,6 +29,7 @@ const wrClass = w => w == null ? "" : w >= 53 ? "good" : w <= 47 ? "bad" : "";
 
 function mon(n) {
   const id = spriteId(n);
+  if (LOCAL_SPRITES[n]) return `<span class="mon"><img loading="lazy" alt="" src="${LOCAL_SPRITES[n]}">${n}</span>`;
   return `<span class="mon"><img loading="lazy" alt="" data-id="${id}" src="https://play.pokemonshowdown.com/sprites/${SPRITE_DIRS[0]}/${id}.png" onerror="spriteFallback(this)">${n}</span>`;
 }
 const mons = list => `<span class="mons">${list.map(mon).join("")}</span>`;
