@@ -25,20 +25,16 @@ async function init() {
   state.reg = p.get("r");
   document.querySelectorAll("#scope button").forEach(b => b.onclick = () => { state.scope = b.dataset.scope; state.reg = null; state.view = "pokemon"; load(); });
   document.querySelectorAll("#view button").forEach(b => b.onclick = () => { if (b.disabled) return; state.view = b.dataset.view; state.shown = 100; state.selected = null; state.sort = { key: "teams", asc: false }; render(); });
-  $("#reg").onchange = e => { state.reg = e.target.value; load(); };
   $("#q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); state.shown = 100; render(); };
   $("#more").onclick = () => { state.shown += 200; render(); };
   load();
 }
 
-function regsForScope() {
-  return state.scope === "torneos" ? index.regulations.map(r => r.regulation) : Object.keys(ladder).sort().reverse();
-}
+function regsForScope() { return ["M-D"]; }
 
 async function load() {
   const regs = regsForScope();
   if (!state.reg || !regs.includes(state.reg)) state.reg = regs.includes(index.default) ? index.default : regs[0];
-  $("#reg").innerHTML = regs.map(r => `<option ${r === state.reg ? "selected" : ""}>${r}</option>`).join("");
   document.querySelectorAll("#scope button").forEach(b => b.classList.toggle("on", b.dataset.scope === state.scope));
   state.selected = null; state.shown = 100;
   if (state.scope === "torneos") {
@@ -46,12 +42,13 @@ async function load() {
   } else {
     state.view = "pokemon";
   }
+  state.open = null;
   state.sort = { key: state.scope === "ladder" ? "usage" : "teams", asc: false };
   render();
 }
 
 function rowsForView() {
-  if (state.scope === "ladder") return ladder[state.reg].pokemon.map(p => ({ core: [p.name], usage: p.usage, teammates: p.teammates, items: p.items }));
+  if (state.scope === "ladder") return (ladder[state.reg] || { pokemon: [] }).pokemon.map(p => ({ core: [p.name], usage: p.usage, teammates: p.teammates, items: p.items }));
   return summary[state.view];
 }
 
@@ -100,31 +97,49 @@ function render() {
     const cells = cols.map(c => {
       switch (c.key) {
         case "rank": return `<td class="n">${r.rank}</td>`;
-        case "core": return `<td>${mons(r.core)}</td>`;
+        case "core": return `<td>${state.view === "pokemon" && state.scope === "torneos" ? '<span class="caret">▸</span>' : ""}${mons(r.core)}</td>`;
         case "teams": return `<td class="n">${fmt(r.teams)}</td>`;
         case "usage": return `<td class="n">${pct(r.usage)}<span class="bar"><i style="width:${100 * r.usage / maxUsage}%"></i></span></td>`;
         case "games": return `<td class="n">${fmt(r.games)}</td>`;
         case "winrate": return `<td class="n wr ${wrClass(r.winrate)}">${pct(r.winrate)}</td>`;
-        case "items": return `<td>${(r.items || []).map(i => i[0]).join(", ")}</td>`;
+        case "items": return `<td>${(r.items || []).slice(0, 3).map(i => i[0]).join(", ")}</td>`;
         case "teammates": return `<td>${mons((r.teammates || []).slice(0, 5).map(t => t[0]))}</td>`;
       }
     }).join("");
-    return `<tr data-k="${k}" class="${state.selected === k ? "sel" : ""}">${cells}</tr>`;
+    const open = state.open === k && state.view === "pokemon" && state.scope === "torneos";
+    return `<tr data-k="${k}" class="${state.selected === k ? "sel" : ""} ${open ? "open" : ""}">${cells}</tr>` +
+      (open ? `<tr class="expand"><td colspan="${cols.length}">${setsHTML(r)}</td></tr>` : "");
   }).join("");
   $("#tbl tbody").innerHTML = body || `<tr><td colspan="${cols.length}" class="hint">Sin resultados.</td></tr>`;
   $("#more").hidden = rows.length <= state.shown;
   $("#more").textContent = `Ver más (${fmt(rows.length - state.shown)} restantes)`;
-  $("#tbl tbody").querySelectorAll("tr[data-k]").forEach(tr => tr.onclick = () => select(tr.dataset.k, rows.find(r => r.core.join(" + ") === tr.dataset.k)));
+  $("#tbl tbody").querySelectorAll("tr[data-k]").forEach(tr => tr.onclick = () => {
+    const k = tr.dataset.k;
+    if (state.view === "pokemon" && state.scope === "torneos") { state.open = state.open === k ? null : k; state.selected = k; render(); }
+    select(k, rows.find(r => r.core.join(" + ") === k));
+  });
   renderEvents();
   if (!state.selected) $("#detail").innerHTML = state.scope === "ladder"
     ? `<p class="hint">El ladder solo da uso y compañeros. El % de victoria y los matchups salen de los torneos.</p>`
     : `<p class="hint">Pulsa una fila para ver contra qué gana y contra qué pierde.</p>`;
 }
 
+function setsHTML(r) {
+  const list = (title, arr) => `<div><h4>${title}</h4>${(arr || []).map(([x, p]) =>
+    `<div class="sl"><b>${x}</b><span class="bar"><i style="width:${p}%"></i></span><span>${pct(p)}</span></div>`).join("") || '<p class="hint">Sin datos</p>'}</div>`;
+  return `<div class="sets">${list("Objetos", r.items)}${list("Movimientos", r.moves)}${list("Habilidades", r.abilities)}</div>`;
+}
+
 function renderKpis() {
   const n = $("#notice");
   if (state.scope === "ladder") {
     const l = ladder[state.reg];
+    if (!l) {
+      $("#kpis").innerHTML = "";
+      n.hidden = false;
+      n.textContent = "Smogon todavía no ha publicado estadísticas de ladder de M-D. Suelen salir a principios de cada mes; en cuanto aparezcan, se mostrarán aquí.";
+      return;
+    }
     $("#kpis").innerHTML = kpi(l.month, "mes de las estadísticas") + kpi(fmt(l.battles), "partidas de ladder") + kpi("1760+", "rating mínimo");
     n.hidden = !!ladder[index.default];
     n.textContent = `Todavía no hay estadísticas de ladder de ${index.default}. Se muestran las de ${state.reg}.`;

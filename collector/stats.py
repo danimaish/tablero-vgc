@@ -12,12 +12,28 @@ import json
 import pathlib
 import re
 
-from normalize import species_name
+from normalize import is_valid, species_name
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "site" / "data"
 TOP_OPP = 40
+
+
+SPELL = collections.defaultdict(collections.Counter)   # clave sin signos -> grafías vistas
+
+
+def canon_key(x):
+    k = re.sub(r"[^a-z0-9]", "", x.lower())
+    SPELL[k][x] += 1
+    return k
+
+
+def spelled(k):
+    # entre "U-turn", "U-Turn" y "Uturn" se queda la grafía con guion/espacios más frecuente
+    opts = SPELL[k].most_common()
+    with_sep = [o for o in opts if re.search(r"[ -]", o[0])]
+    return (with_sep or opts)[0][0]
 
 
 def slug(name):
@@ -36,6 +52,7 @@ def load_events():
             for t in ev["teams"].values():          # vuelve a normalizar por si cambian las reglas de nombres
                 for m in t["mons"]:
                     m["species"] = species_name(m["species"])
+                t["mons"] = [m for m in t["mons"] if is_valid(m["species"])]
             evs.append(ev)
     return evs
 
@@ -46,7 +63,8 @@ def team_cores(mons):
 
 
 def new_row():
-    return {"teams": 0, "w": 0, "l": 0, "t": 0, "items": collections.Counter()}
+    return {"teams": 0, "w": 0, "l": 0, "t": 0, "items": collections.Counter(),
+            "moves": collections.Counter(), "abilities": collections.Counter()}
 
 
 def build(reg, events):
@@ -73,8 +91,13 @@ def build(reg, events):
                     r["l"] += l
                     r["t"] += ti
             for m in t["mons"]:
+                r = rows[1][(m["species"],)]
                 if m.get("item"):
-                    rows[1][(m["species"],)]["items"][m["item"]] += 1
+                    r["items"][canon_key(m["item"])] += 1
+                if m.get("ability"):
+                    r["abilities"][canon_key(m["ability"])] += 1
+                for mv in {canon_key(x) for x in m.get("moves") or [] if x}:
+                    r["moves"][mv] += 1
         for a, b, res in e["matches"]:
             if a not in feats or b not in feats:
                 continue
@@ -106,7 +129,11 @@ def build(reg, events):
                    "w": r["w"], "l": r["l"], "t": r["t"],
                    "winrate": round(100 * (r["w"] + 0.5 * r["t"]) / g, 1) if g else None}
             if size == 1:
-                row["items"] = r["items"].most_common(4)
+                n = max(r["teams"], 1)
+                share = lambda cnt, k: [[spelled(x), round(100 * c / n, 1)] for x, c in cnt.most_common(k)]
+                row["items"] = share(r["items"], 12)
+                row["moves"] = share(r["moves"], 16)
+                row["abilities"] = share(r["abilities"], 4)
             out.append(row)
         out.sort(key=lambda x: -x["teams"])
         return out
@@ -146,6 +173,8 @@ def ladder():
         latest[d["regulation"]] = d           # los archivos van ordenados por mes: queda el último
     out = {}
     for reg, d in latest.items():
+        if reg not in ("M-D",):
+            continue
         mons = sorted(({"name": n, "usage": round(100 * v["usage"], 2),
                         "teammates": [[t, round(c)] for t, c in v["teammates"][:8]],
                         "items": [[i, round(c)] for i, c in v["items"][:4]]} for n, v in d["pokemon"].items()),
@@ -157,7 +186,7 @@ def ladder():
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     events = load_events()
-    regs = sorted({e["regulation"] for e in events if e.get("regulation")}, reverse=True)
+    regs = ["M-D"]          # Daniel solo quiere ver M-D (los datos de otras regulaciones se guardan igualmente)
     index = [build(r, events) for r in regs]
     ladder()
     (OUT / "index.json").write_text(json.dumps({"default": "M-D", "regulations": index,

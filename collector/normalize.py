@@ -9,6 +9,21 @@ FORMS = {
 IGNORE = {"eternal flower", "male", "unremarkable form", "incarnate forme", "teal mask", "normal form", "standard mode"}
 
 
+NATURES = {"Hardy", "Lonely", "Brave", "Adamant", "Naughty", "Bold", "Docile", "Relaxed", "Impish", "Lax",
+           "Timid", "Hasty", "Serious", "Jolly", "Naive", "Modest", "Mild", "Quiet", "Bashful", "Rash",
+           "Calm", "Gentle", "Sassy", "Careful", "Quirky"}
+COSMETIC = ("Tatsugiri", "Maushold", "Vivillon", "Alcremie", "Squawkabilly", "Dudunsparce", "Gastrodon",
+            "Florges", "Flabebe", "Furfrou", "Sinistcha", "Polteageist", "Poltchageist")
+
+
+def is_valid(name):
+    """False para entradas basura (naturalezas, huecos vacíos) que algunas fuentes cuelan como especie."""
+    if not name or name == "?":
+        return False
+    base = name.replace(" Nature", "")
+    return base not in NATURES
+
+
 def species_name(name):
     if not name:
         return "?"
@@ -16,7 +31,7 @@ def species_name(name):
     m = re.match(r"^(.*?)\s*\[(.+)\]$", name)         # "Floette [Eternal Flower]" (RK9)
     if m:
         base, form = m.group(1), m.group(2).lower()
-        if form in IGNORE:
+        if form in IGNORE or base in COSMETIC:
             return base
         for k, v in FORMS.items():
             if k in form:
@@ -24,7 +39,10 @@ def species_name(name):
         if "breed" in form:                         # Tauros Paldea
             return f"{base}-Paldea-{form.split()[0].title()}"
         return base
-    name = re.sub(r"-Mega(-[XY])?$", "", name)       # la mega se ve por el objeto
+    name = re.sub(r"-Mega(-[A-Z])?$", "", name)      # la mega (X, Y, Z...) se ve por el objeto
+    for base in COSMETIC:                            # formas solo estéticas: Tatsugiri-Curly...
+        if name.startswith(base + "-"):
+            return base
     if name.lower() in ("floette-eternal", "floette-eternal-flower"):
         return "Floette"
     if re.fullmatch(r"[a-z0-9-]+", name):            # ids de Limitless: "raichu", "arcanine-hisui"
