@@ -1,8 +1,6 @@
 name: Prueba de fuentes
 on:
   workflow_dispatch:
-  push:
-    paths: ["probe/probe.py", ".github/workflows/probe.yml"]
 permissions:
   contents: write
 jobs:
