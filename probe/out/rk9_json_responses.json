@@ -1,0 +1,14 @@
+[
+  {
+    "url": "https://firebase.googleapis.com/v1alpha/projects/-/apps/1:524333022195:web:63664a4dd5b49774477086/webConfig",
+    "status": 200,
+    "len": 355,
+    "head": "{\n  \"projectId\": \"rk9-project-2\",\n  \"appId\": \"1:524333022195:web:63664a4dd5b49774477086\",\n  \"databaseURL\": \"https://rk9-project-2.firebaseio.com\",\n  \"storageBucket\": \"rk9-project-2.firebasestorage.app\",\n  \"locationId\": \"us-east4\",\n  \"authDomain\": \"rk9-project-2.firebaseapp.com\",\n  \"messagingSenderId\": \"524333022195\",\n  \"measurementId\": \"G-G4JCEPVKW6\"\n}\n"
+  },
+  {
+    "url": "https://firebaseinstallations.googleapis.com/v1/projects/rk9-project-2/installations",
+    "status": 200,
+    "len": 623,
+    "head": "{\n  \"name\": \"projects/524333022195/installations/e-nBrmVlmEMXYb_0OaNYuc\",\n  \"fid\": \"e-nBrmVlmEMXYb_0OaNYuc\",\n  \"refreshToken\": \"3_AS3qfwJmCgKdd3GxlseOXxzdmypyXBm7fZ1ieuHwY5RgUAVZJxpePUdoKp2x0OB8Z6KhFIME71W8VqR6OX3hTiGkO1a8kpAPWGVbdPvAns3CrAE\",\n  \"authToken\": {\n    \"token\": \"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBJZCI6IjE6NTI0MzMzMDIyMTk1OndlYjo2MzY2NGE0ZGQ1YjQ5Nzc0NDc3MDg2IiwiZXhwIjoxNzk3ODc5NDc1LCJmaWQiOiJlLW5Ccm1WbG1FTVhZYl8wT2FOWXVjIiwicHJvamVjdE51bWJlciI6NTI0MzMzMDIyMTk1fQ.AB2LPV8wRAIgI6NqCrmxmktO11McA6W7Jshn4MtokSNmW_XjueHryFoCIH6CoJPbwyNte8eibfEZ9BeOiCWreVHVBPCINl2lhEIg\",\n    \"expiresIn\": \"604800s\"\n  }\n}\n"
+  }
+]

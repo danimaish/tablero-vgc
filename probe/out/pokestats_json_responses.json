@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://pokestats.top/championships/locales/en/app.en.json?v=20261214021030",
+    "status": 200,
+    "len": 3260,
+    "head": "{\n  \"loading\": \"Loading...\",\n  \"search\": \"Search\",\n  \"searchPlaceholder\": \"Search...\",\n  \"noData\": \"No data\",\n  \"olderVersionEntry\": \"Older Version Entry\",\n  \"error\": \"Error occurred\",\n  \"standings\": \"Standings\",\n  \"championshipsTitle\": \"VGC Championships Standings\",\n  \"championship\": \"Championship\",\n  \"date\": \"Date\",\n  \"regulation\": \"Regulation\",\n  \"players\": \"Players\",\n  \"champion\": \"Champion\",\n  \"loadingRegs\": \"Loading regulations...\",\n  \"loadingChampionships\": \"Loading championships data...\",\n  \"fetchRegsError\": \"Failed to fetch regulations\",\n  \"fetchChampionshipsError\": \"Failed to fetch championships data\",\n  \"noChampionshipsFound\": \"No matching championships found\",\n  \"noChampionshipsData\": \"No championships data\",\n  \"searchChampionshipsPlaceholder\": \"Search championships, dates, champions...\",\n  \"playersCount\": \" players\",\n  \"battleRecords\": \"Battle Records\",\n  \"round\": \"R\",\n  \"result\": \"Result\",\n  \"opponent\": \"Opponent\",\n  \"record\": \"Record\",\n  \"team\": \"Team\",\n  \"win\": \"W\",\n  \"draw\": \"D\",\n  \"loss\": \"L\",\n  \"dropped\": \"Drop\",\n  \"ability\": \"Ability\",\n  \"nature\": \"Nature\",\n  \"teraType\": \"Tera-type\",\n  \"individual\": \"IVs\",\n  \"effort\": \"EVs\",\n  \"fetchDataError\": \"Failed to fetch data\",\n  \"filterByEvs\": \"Filter by EVs\",\n  \"includeEvs\": \"Include EVs\",\n  \"loadingMore\": \"Loading more...\",\n  \"loadingMoreData\": \"Loading more data...\",\n  \"allDataShown\": \"All data displayed\",\n  \"totalRecords\": \"Total: {count} records\",\n  \"ranking\": \"Ranking\",\n  \"nationality\": \"Nationality\",\n  \"play"
+  },
+  {
+    "url": "https://pokestats.top/championships/locales/en/country.en.json",
+    "status": 200,
+    "len": 2448,
+    "head": "{\n  \"CN\": \"China\",\n  \"JP\": \"Japan\",\n  \"US\": \"United States\",\n  \"GB\": \"United Kingdom\",\n  \"BR\": \"Brazil\",\n  \"CA\": \"Canada\",\n  \"AU\": \"Australia\",\n  \"FR\": \"France\",\n  \"DE\": \"Germany\",\n  \"ES\": \"Spain\",\n  \"IT\": \"Italy\",\n  \"NL\": \"Netherlands\",\n  \"DK\": \"Denmark\",\n  \"AD\": \"Andorra\",\n  \"PL\": \"Poland\",\n  \"MA\": \"Morocco\",\n  \"GT\": \"Guatemala\",\n  \"PH\": \"Philippines\",\n  \"ID\": \"Indonesia\",\n  \"KR\": \"South Korea\",\n  \"TR\": \"Turkey\",\n  \"JM\": \"Jamaica\",\n  \"UG\": \"Uganda\",\n  \"IE\": \"Ireland\",\n  \"PE\": \"Peru\",\n  \"CU\": \"Cuba\",\n  \"LU\": \"Luxembourg\",\n  \"LK\": \"Sri Lanka\",\n  \"PT\": \"Portugal\",\n  \"BE\": \"Belgium\",\n  \"CH\": \"Switzerland\",\n  \"MX\": \"Mexico\",\n  \"AT\": \"Austria\",\n  \"NR\": \"Nauru\",\n  \"NO\": \"Norway\",\n  \"CL\": \"Chile\",\n  \"TT\": \"Trinidad and Tobago\",\n  \"SE\": \"Sweden\",\n  \"UA\": \"Ukraine\",\n  \"CI\": \"Côte d'Ivoire\",\n  \"AL\": \"Albania\",\n  \"UM\": \"United States Minor Outlying Islands\",\n  \"EC\": \"Ecuador\",\n  \"DO\": \"Dominican Republic\",\n  \"CO\": \"Colombia\",\n  \"HK\": \"Hong Kong\",\n  \"TW\": \"Taiwan\",\n  \"CG\": \"Congo\",\n  \"DZ\": \"Algeria\",\n  \"GR\": \"Greece\",\n  \"AQ\": \"Antarctica\",\n  \"CY\": \"Cyprus\",\n  \"MZ\": \"Mozambique\",\n  \"FI\": \"Finland\",\n  \"VI\": \"Virgin Islands, U.S.\",\n  \"NG\": \"Nigeria\",\n  \"PF\": \"French Polynesia\",\n  \"KP\": \"North Korea\",\n  \"EU\": \"European Union\",\n  \"AR\": \"Argentina\",\n  \"IN\": \"India\",\n  \"IL\": \"Israel\",\n  \"AZ\": \"Azerbaijan\",\n  \"PR\": \"Puerto Rico\",\n  \"SG\": \"Singapore\",\n  \"TH\": \"Thailand\",\n  \"MY\": \"Malaysia\",\n  \"EG\": \"Egypt\",\n  \"QA\": \"Qatar\",\n  \"AX\": \"Åland Islands\",\n  \"GA\": \"Gabon\",\n  \"HM\": \"Heard Island and McDo"
+  },
+  {
+    "url": "https://pokestats.top/api/championships/regs",
+    "status": 200,
+    "len": 610,
+    "head": "{\"code\":0,\"data\":[{\"reg\":\"Champions Reg.M-D\",\"min_date\":\"2026-12-12\",\"max_date\":\"2026-12-12\"},{\"reg\":\"Champions Reg.M-C\",\"min_date\":\"2026-09-12\",\"max_date\":\"2026-12-05\"},{\"reg\":\"Champions Reg.M-B\",\"min_date\":\"2026-06-20\",\"max_date\":\"2026-08-28\"},{\"reg\":\"Champions Reg.M-A\",\"min_date\":\"2026-04-19\",\"max_date\":\"2026-06-12\"},{\"reg\":\"Gen9 Reg.I\",\"min_date\":\"2025-05-03\",\"max_date\":\"2026-05-23\"},{\"reg\":\"Gen9 Reg.F\",\"min_date\":\"2024-01-06\",\"max_date\":\"2026-03-28\"},{\"reg\":\"Gen9 Reg.H\",\"min_date\":\"2024-09-14\",\"max_date\":\"2025-11-29\"},{\"reg\":\"Gen9 Reg.G\",\"min_date\":\"2024-08-16\",\"max_date\":\"2025-04-26\"}],\"msg\":\"ok\"}"
+  },
+  {
+    "url": "https://pokestats.top/api/championships/regs",
+    "status": 200,
+    "len": 610,
+    "head": "{\"code\":0,\"data\":[{\"reg\":\"Champions Reg.M-D\",\"min_date\":\"2026-12-12\",\"max_date\":\"2026-12-12\"},{\"reg\":\"Champions Reg.M-C\",\"min_date\":\"2026-09-12\",\"max_date\":\"2026-12-05\"},{\"reg\":\"Champions Reg.M-B\",\"min_date\":\"2026-06-20\",\"max_date\":\"2026-08-28\"},{\"reg\":\"Champions Reg.M-A\",\"min_date\":\"2026-04-19\",\"max_date\":\"2026-06-12\"},{\"reg\":\"Gen9 Reg.I\",\"min_date\":\"2025-05-03\",\"max_date\":\"2026-05-23\"},{\"reg\":\"Gen9 Reg.F\",\"min_date\":\"2024-01-06\",\"max_date\":\"2026-03-28\"},{\"reg\":\"Gen9 Reg.H\",\"min_date\":\"2024-09-14\",\"max_date\":\"2025-11-29\"},{\"reg\":\"Gen9 Reg.G\",\"min_date\":\"2024-08-16\",\"max_date\":\"2025-04-26\"}],\"msg\":\"ok\"}"
+  },
+  {
+    "url": "https://pokestats.top/api/championships/reg/Champions%20Reg.M-D",
+    "status": 200,
+    "len": 167,
+    "head": "{\"code\":0,\"data\":[{\"start_date\":\"2026-12-12\",\"id\":\"vr20261212\",\"name\":\"VR December Challenge #1\",\"players\":280,\"winner\":\"Matthew Henry\",\"winner_nat\":\"AU\"}],\"msg\":\"ok\"}"
+  }
+]
