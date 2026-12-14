@@ -35,12 +35,19 @@ function mon(n) {
 const mons = list => `<span class="mons">${list.map(mon).join("")}</span>`;
 function icon(n) {
   const src = LOCAL_SPRITES[n] || `https://play.pokemonshowdown.com/sprites/${SPRITE_DIRS[0]}/${spriteId(n)}.png`;
-  return `<span class="mon ico" title="${n}"><img loading="lazy" alt="${n}" data-id="${spriteId(n)}" src="${src}"${LOCAL_SPRITES[n] ? "" : ' onerror="spriteFallback(this)"'}></span>`;
+  return `<span class="mon ico" data-name="${n}"><img loading="lazy" alt="${n}" data-id="${spriteId(n)}" src="${src}"${LOCAL_SPRITES[n] ? "" : ' onerror="spriteFallback(this)"'}></span>`;
 }
 const icons = list => `<span class="mons">${list.map(icon).join("")}</span>`;
-function showDetail(on) {
-  $("#detail-card").hidden = !on;
-  $(".layout").classList.toggle("with-detail", on);
+function setupTip() {
+  const tip = document.createElement("div"); tip.id = "tip"; tip.hidden = true; document.body.appendChild(tip);
+  document.addEventListener("mouseover", e => {
+    const el = e.target.closest("[data-name]");
+    if (!el) { tip.hidden = true; return; }
+    tip.textContent = el.dataset.name; tip.hidden = false;
+    const r = el.getBoundingClientRect();
+    tip.style.left = (r.left + r.width / 2) + "px"; tip.style.top = (r.bottom + 6) + "px";
+  });
+  addEventListener("scroll", () => tip.hidden = true, true);
 }
 
 async function getJSON(url) { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(url); return r.json(); }
@@ -59,7 +66,7 @@ function setupTheme() {
 
 async function init() {
   setupTheme();
-  $("#close-detail").onclick = () => { state.selected = null; state.open = null; render(); };
+  setupTip();
   [index, ladder] = await Promise.all([getJSON("data/index.json"), getJSON("data/ladder.json").catch(() => ({}))]);
   $("#updated").textContent = "actualizado " + index.updated;
   const p = new URLSearchParams(location.hash.slice(1));
@@ -168,7 +175,9 @@ function render() {
     select(k, rows.find(r => r.core.join(" + ") === k));
   });
   renderEvents();
-  showDetail(!!state.selected);
+  if (!state.selected) $("#detail").innerHTML = state.scope === "ladder"
+    ? `<p class="hint">El ladder solo da uso y compañeros. El % de victoria y los matchups salen de los torneos.</p>`
+    : `<p class="hint">Pulsa una fila para ver contra qué gana y contra qué pierde.</p>`;
 }
 
 function spark(series) {
@@ -233,8 +242,6 @@ async function select(k, row) {
     render(); return;
   }
   state.selected = k;
-  showDetail(true);
-  if (innerWidth <= 1100) $("#detail-card").scrollIntoView({ behavior: "smooth", block: "start" });
   document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.k === k));
   const url = `data/${slug(state.reg)}/m/${shardOf(k, summary.shards || 256)}.json`;
   $("#detail").innerHTML = `<p class="hint">Cargando…</p>`;
