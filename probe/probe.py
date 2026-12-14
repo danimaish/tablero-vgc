@@ -119,45 +119,40 @@ def browse(url, tag, link_filter=None, action=None):
     return links
 
 
+def sample(tag, url, method="get", **kw):
+    r = requests.request(method, url, headers=UA, timeout=120, **kw)
+    report.append(f"- {method.upper()} {url} -> {r.status_code}, {len(r.text)} bytes, {r.headers.get('content-type')}")
+    (OUT / f"{tag}.txt").write_text(r.text[:20_000])
+    report.append(f"  inicio: {r.text[:1500]!r}")
+    return r
+
+
 def pokedata():
-    r = requests.post("https://pokedata.ovh/standings2/1000080", data={"id": "1000080", "division": "Masters"}, headers=UA, timeout=60)
-    report.append(f"- POST Masters -> {r.status_code}, {len(r.text)} bytes")
-    (OUT / "pokedata_masters.html").write_text(r.text[:400_000])
-    links = sorted(set(re.findall(r'(?:href|action)="([^"]+)"', r.text)))
-    report.append(f"- enlaces/forms: {links[:30]}")
-    report.append(f"- html (fragmento central): {r.text[3000:6000]!r}")
+    b = "https://pokedata.ovh/standings2/"
+    sample("pd_standings", b + "standings/1000080_Masters.json")
+    sample("pd_roster", b + "RosterData/1000080.json")
+    sample("pd_pairings", b + "getpairings.php?id=1000080&division=Masters")
+    sample("pd_index", b)
 
 
 def pokestats():
+    b = "https://pokestats.top/api/championships/"
+    sample("ps_info", b + "1000090-0/info")
+    sample("ps_standings", b + "1000090-0/standings")
+    for ep in ["pairings", "rounds", "matches", "round/1", "pairings/1"]:
+        sample("ps_" + ep.replace("/", "_"), b + "1000090-0/" + ep)
+
     def act(page):
         page.select_option("select", "Champions Reg.M-C")
         page.wait_for_timeout(4000)
         page.get_by_text("2027 Stuttgart Regional Championship").first.click()
+        page.wait_for_timeout(5000)
+        page.get_by_text("Koen van Cann").first.click()
         page.wait_for_timeout(6000)
     browse("https://pokestats.top/championships/", "pokestats", action=act)
 
 
-def rk9():
-    url = "https://www.rk9.gg/pairings/GD002-0AEzTp3tRJXkux"
-    r = get(url)
-    (OUT / "rk9_pairings.html").write_text(r.text[:600_000])
-    report.append(f"- pairings html: {len(r.text)} bytes; ¿todas las rondas en el HTML? P2R16 presente: {'P2R16' in r.text}")
-    i = r.text.find('class="row row-cols')
-    report.append(f"- fragmento de una partida: {r.text[i:i+2500]!r}" if i >= 0 else f"- fragmento: {r.text[20000:23000]!r}")
-    r = get("https://www.rk9.gg/roster/GD002-0AEzTp3tRJXkux")
-    (OUT / "rk9_roster.html").write_text(r.text[:600_000])
-    tl = sorted(set(re.findall(r'href="([^"]*teamlist[^"]*)"', r.text)))
-    report.append(f"- roster html: {len(r.text)} bytes; enlaces a teamlist: {len(tl)}; ejemplos: {tl[:3]}")
-    if tl:
-        u = tl[0] if tl[0].startswith("http") else "https://www.rk9.gg" + tl[0]
-        t = get(u)
-        (OUT / "rk9_teamlist.html").write_text(t.text[:200_000])
-        txt = re.sub(r"<[^>]+>", " ", t.text)
-        txt = re.sub(r"\s+", " ", txt)
-        report.append(f"- teamlist texto: {txt[:3000]}")
-
-
-for title, fn in [("pokedata.ovh", pokedata), ("pokestats.top", pokestats), ("RK9", rk9)]:
+for title, fn in [("pokedata.ovh", pokedata), ("pokestats.top", pokestats), ]:
     section(title, fn)
 
 (OUT / "report.md").write_text("\n".join(report))
