@@ -28,20 +28,31 @@ S = requests.Session()
 S.headers.update(UA)
 
 
-def get(url, **kw):
-    for intento in range(4):
+def get(url, intentos=6, **kw):
+    for intento in range(intentos):
         try:
             r = S.get(url, timeout=120, **kw)
             if r.status_code == 429:
-                time.sleep(30 * (intento + 1))
+                espera = int(r.headers.get("Retry-After") or 30 * (intento + 1))
+                print(f"  límite de peticiones, espero {espera}s", file=sys.stderr)
+                time.sleep(min(espera, 300))
                 continue
+            if r.status_code == 404:
+                r.raise_for_status()        # no tiene sentido reintentar
             r.raise_for_status()
             return r
+        except requests.HTTPError as e:
+            if e.response is not None and e.response.status_code == 404:
+                raise
+            if intento == intentos - 1:
+                raise
+            time.sleep(5 * (intento + 1))
         except requests.RequestException as e:
-            if intento == 3:
+            if intento == intentos - 1:
                 raise
             print(f"  reintento {url}: {e}", file=sys.stderr)
             time.sleep(5 * (intento + 1))
+    raise RuntimeError(f"sin respuesta tras {intentos} intentos: {url}")
 
 
 def save(ev):
@@ -151,8 +162,12 @@ def fetch_limitless():
             if have("limitless", t["id"]):
                 continue
             print(f"limitless {t['id']} {t['name']} {date} {t['players']}")
-            st = get(f"{LL}/tournaments/{t['id']}/standings").json()
-            pr = get(f"{LL}/tournaments/{t['id']}/pairings").json()
+            try:
+                st = get(f"{LL}/tournaments/{t['id']}/standings").json()
+                pr = get(f"{LL}/tournaments/{t['id']}/pairings").json()
+            except Exception as e:
+                print(f"  se reintenta la próxima vez: {e!r}", file=sys.stderr)
+                continue
             teams = {}
             for p in st:
                 if not p.get("decklist"):
@@ -174,7 +189,7 @@ def fetch_limitless():
             save({"source": "limitless", "id": t["id"], "name": t["name"], "date": date,
                   "players": t.get("players"), "regulation": fmt,
                   "url": f"https://play.limitlesstcg.com/tournament/{t['id']}", "teams": teams, "matches": matches})
-            time.sleep(1)
+            time.sleep(2)
         if min((t.get("date") or "9")[:10] for t in ts) < START:
             break
         page += 1
