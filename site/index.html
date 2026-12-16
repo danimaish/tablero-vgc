@@ -44,6 +44,7 @@
     <nav class="tabs small" id="src" title="Fuente de los datos" hidden></nav>
     <span class="trendbtns"><button data-trend="up">▲ Lo que más sube</button><button data-trend="down">▼ Lo que más baja</button></span>
     <input id="q" type="search" placeholder="Buscar Pokémon (ej. Incineroar, Rillaboom)">
+    <label class="ming" title="Esconde las filas con menos partidas que este número. Vacío = se ve todo.">Mín. partidas <input id="ming" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
     <button id="sortbtn" class="sortbtn">⇅ <span id="sortlbl">Ordenar</span><span class="muted"> · filtrar</span></button>
   </section>
   <p class="notice" id="notice" hidden></p>
@@ -76,6 +77,8 @@
   <div class="grab"><i></i><button class="x" aria-label="Cerrar">✕</button></div>
   <h4>Buscar</h4>
   <input id="q2" type="search" placeholder="Ej. Incineroar, Rillaboom">
+  <h4>Mínimo de partidas</h4>
+  <input id="ming2" type="number" min="0" step="1" inputmode="numeric" placeholder="0 (se ve todo)">
   <div id="srcbox" hidden><h4>Fuente de los datos</h4><div id="srcopts" class="sortopts row"></div></div>
   <h4>Ordenar por</h4>
   <div id="sortopts" class="sortopts"></div>
