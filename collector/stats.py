@@ -1,8 +1,8 @@
 """Calcula las estadísticas a partir de data/raw y escribe site/data/.
 
 Por regulación (M-C, M-D...):
-  site/data/<reg>/summary.json   uso y % de victoria por Pokémon, parejas y tríos
-  site/data/<reg>/m/<slug>.json  matchups de cada core (agrupados por su primer Pokémon)
+  site/data/<reg>/summary.json   uso y % de victoria por Pokémon, cores (2-4) y equipos completos (teams6)
+  site/data/<reg>/m/<slug>.json  matchups de cada core y, en cuartetos, qué Pokémon completan el equipo
 Ladder (separado): site/data/ladder.json
 """
 import collections
@@ -88,7 +88,7 @@ def week_of(date):
 
 
 def new_row():
-    return {"wk": collections.defaultdict(lambda: [0, 0, 0, 0]), "teams": 0, "w": 0, "l": 0, "t": 0, "items": collections.Counter(),
+    return {"wk": collections.defaultdict(lambda: [0, 0, 0, 0]), "teams": 0, "w": 0, "l": 0, "t": 0, "events": set(), "items": collections.Counter(),
             "moves": collections.Counter(), "abilities": collections.Counter()}
 
 
@@ -102,7 +102,11 @@ def build(reg, events, group=None):
            and (group is None or e["source"] in SOURCE_GROUPS[group][1])]
     if not evs:
         return None
-    rows = {n: collections.defaultdict(new_row) for n in (1, 2, 3, 4)}
+    rows = {n: collections.defaultdict(new_row) for n in (1, 2, 3, 4, 6)}   # 6 = equipo completo
+    fill = collections.defaultdict(collections.Counter)       # cuarteto -> Pokémon que completan el equipo
+    fill_pair = collections.defaultdict(collections.Counter)  # cuarteto -> pareja que completa el equipo
+    fill_n = collections.Counter()                            # equipos de 6 con ese cuarteto
+    results = collections.defaultdict(list)                   # equipo -> [puesto, jugador, torneo, fecha, url]
     n_teams = 0
     week_teams = collections.Counter()
     event_feats = []
@@ -113,16 +117,29 @@ def build(reg, events, group=None):
             if len(t["mons"]) < 4:
                 continue
             singles, pairs, trios, quads = team_cores(t["mons"])
+            full = [tuple(singles)] if len(singles) == 6 else []
             by_size = {2: [key(c) for c in pairs], 3: [key(c) for c in trios], 4: [key(c) for c in quads]}
             feats[pid] = {"singles": singles, "by_size": by_size,
-                          "keys": singles + by_size[2] + by_size[3] + by_size[4]}
+                          "keys": singles + by_size[2] + by_size[3] + by_size[4] + [key(c) for c in full]}
+            if full:
+                for q in quads:
+                    rest = tuple(x for x in singles if x not in q)
+                    fill_n[q] += 1
+                    fill_pair[q][rest] += 1
+                    for x in rest:
+                        fill[q][x] += 1
+                pl = t.get("placing")
+                if pl and (pl <= 8 or pl == 1):
+                    results[full[0]].append([pl, t.get("name") or "", e["name"], e["date"], e["url"]])
             n_teams += 1
             week_teams[wk] += 1
             w, l, ti = t["record"]
-            for size, cores in ((1, [(s,) for s in singles]), (2, pairs), (3, trios), (4, quads)):
+            for size, cores in ((1, [(s,) for s in singles]), (2, pairs), (3, trios), (4, quads), (6, full)):
                 for c in cores:
                     r = rows[size][c]
                     r["teams"] += 1
+                    if size == 6:
+                        r["events"].add(e["name"])
                     r["w"] += w
                     r["l"] += l
                     r["t"] += ti
@@ -144,7 +161,7 @@ def build(reg, events, group=None):
     # ---- matchups (segunda pasada) ----
     # Se calculan para los cores con al menos MIN_TEAMS_MU equipos, contra Pokémon y contra los cores rivales
     # más usados (parejas, tríos y cuartetos). Con 1-4 equipos no hay partidas suficientes para sacar nada.
-    eligible = {key(c) for size in (1, 2, 3, 4) for c, r in rows[size].items() if r["teams"] >= MIN_TEAMS_MU}
+    eligible = {key(c) for size in (1, 2, 3, 4, 6) for c, r in rows[size].items() if r["teams"] >= MIN_TEAMS_MU}
     top_opp = {size: {key(c) for c, _ in sorted(rows[size].items(), key=lambda kv: -kv[1]["teams"])[:TOP_OPP_CORES[size]]}
                for size in (2, 3, 4)}
     mu = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
@@ -204,6 +221,12 @@ def build(reg, events, group=None):
                 row["items"] = share(r["items"], 12)
                 row["moves"] = share(r["moves"], 16)
                 row["abilities"] = share(r["abilities"], 4)
+            if size == 6:
+                res = sorted(results.get(c, []), key=lambda x: (x[0], x[3]))
+                row["wins"] = sum(1 for x in res if x[0] == 1)
+                row["top8"] = len(res)
+                row["events"] = len({ev for ev in r["events"]})
+                row["results"] = res
             out.append(row)
         out.sort(key=lambda x: -x["teams"])
         return out
@@ -218,7 +241,7 @@ def build(reg, events, group=None):
         "teams": n_teams, "matches": n_matches, "min_teams_mu": MIN_TEAMS_MU, "shards": N_SHARDS,
         "events": sorted(({"name": e["name"], "date": e["date"], "players": e["players"], "source": e["source"],
                            "url": e["url"], "rounds": bool(e["matches"])} for e in evs), key=lambda x: x["date"], reverse=True),
-        "pokemon": table(1), "pairs": table(2), "trios": table(3), "quads": table(4),
+        "pokemon": table(1), "pairs": table(2), "trios": table(3), "quads": table(4), "teams6": table(6),
     }
     (d / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
 
@@ -232,11 +255,18 @@ def build(reg, events, group=None):
             out[v].sort(key=lambda x: -x[1])
             out[v] = out[v][:TOP_OPP]
         shards[shard_of(ck)][ck] = out
+    # qué Pokémon completan cada cuarteto (sobre los equipos de 6 que lo llevan)
+    for q, n in fill_n.items():
+        ck = key(q)
+        d_ = shards[shard_of(ck)].setdefault(ck, {})
+        d_["fill_n"] = n
+        d_["fill"] = [[x, round(100 * c / n, 1)] for x, c in fill[q].most_common(8)]
+        d_["fill_pairs"] = [[key(x), round(100 * c / n, 1)] for x, c in fill_pair[q].most_common(6)]
     for sh, content in shards.items():
         (d / "m" / f"{sh}.json").write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")))
     print(f"{reg} [{group or 'todas'}]: {len(evs)} eventos, {n_teams} equipos, {n_matches} partidas, "
           f"{len(summary['pokemon'])} Pokémon, {len(summary['pairs'])} parejas, {len(summary['trios'])} tríos, "
-          f"{len(summary['quads'])} cuartetos")
+          f"{len(summary['quads'])} cuartetos, {len(summary['teams6'])} equipos distintos")
     return {"regulation": reg, "slug": slug(reg), "events": len(evs), "teams": n_teams, "matches": n_matches}
 
 

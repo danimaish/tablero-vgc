@@ -157,7 +157,7 @@ table.wk td,table.wk th{padding:4px 6px}
   .sortopts button{text-align:left;background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;cursor:pointer}
   .sortopts button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
   .bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
-  .bottombar button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:10px 0;border-radius:10px;cursor:pointer}
+  .bottombar button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;min-width:0;font-weight:600;padding:10px 0;border-radius:10px;cursor:pointer}
   .bottombar button.on{background:var(--accent);color:#fff}
   .events{margin-top:12px}
   footer{padding:12px 14px 20px}
@@ -172,3 +172,12 @@ table.wk td,table.wk th{padding:4px 6px}
   .detail .mon img{width:32px;height:32px}
 }
 #src::before{content:'Fuente';align-self:center;padding:0 6px 0 8px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.fill,.results{margin:10px 0 14px}
+.fill table td.barcell{width:90px}
+.fill .bar{width:80px;margin:0}
+.trophy{color:var(--accent);white-space:nowrap}
+.results td .meta{margin:0;font-size:11px}
+.results td a{word-break:break-word}
+.results table{width:100%;table-layout:fixed}
+.results th:nth-child(1){width:64px}.results th:nth-child(2){width:30%}
+.results td{white-space:normal;overflow-wrap:anywhere}

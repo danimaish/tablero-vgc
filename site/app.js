@@ -79,6 +79,8 @@ function swipeToClose(sheet) {
     y0 = null;
   });
 }
+const TEAM_SORTS = [["wins", false, "Más torneos ganados"], ["top8", false, "Más top 8"]];
+const sortsFor = () => state.view === "teams6" ? [SORTS[0], ...TEAM_SORTS, ...SORTS.slice(1)] : SORTS;
 const SORTS = [["teams", false, "Más equipos"], ["usage", false, "Más uso"], ["winrate", false, "Mayor % de victoria"], ["winrate", true, "Menor % de victoria"],
   ["games", false, "Más partidas"], ["delta", false, "▲ Lo que más sube"], ["delta", true, "▼ Lo que más baja"], ["sd", false, "Más variación"]];
 function setupMobile() {
@@ -123,7 +125,7 @@ function paintSrc() {
   document.querySelectorAll("#src button, #srcopts button").forEach(b => b.onclick = () => { setSrc(b.dataset.src); closeSheets(); });
 }
 function paintSort() {
-  const opts = state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : SORTS;
+  const opts = state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : sortsFor();
   $("#sortopts").innerHTML = opts.map(([k, a, l], i) =>
     `<button data-i="${i}" class="${state.sort.key === k && !!state.sort.asc === a ? "on" : ""}">${l}</button>`).join("");
   $("#sortopts").querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -194,10 +196,13 @@ function columns() {
   if (state.scope === "ladder") return [
     { key: "rank", label: "#", n: true }, { key: "core", label: "Pokémon" }, { key: "usage", label: "Uso", n: true },
     { key: "teammates", label: "Compañeros más comunes" }, { key: "items", label: "Objetos" }];
-  const c = [{ key: "rank", label: "#", n: true }, { key: "core", label: state.view === "pokemon" ? "Pokémon" : "Core" },
-    { key: "teams", label: "Equipos", n: true }, { key: "usage", label: "Uso", n: true },
+  const team = state.view === "teams6";
+  const c = [{ key: "rank", label: "#", n: true }, { key: "core", label: state.view === "pokemon" ? "Pokémon" : team ? "Equipo" : "Core" },
+    { key: "teams", label: team ? "Usado" : "Equipos", n: true }, { key: "usage", label: "Uso", n: true },
     { key: "games", label: "Partidas", n: true }, { key: "winrate", label: "% victoria", n: true },
-    { key: "trend", label: "Uso por semana" }, { key: "delta", label: "Δ uso", n: true }, { key: "sd", label: "Variación", n: true }];
+    ...(team ? [{ key: "wins", label: "🏆 Ganados", n: true }, { key: "top8", label: "Top 8", n: true }] : []),
+    ...(team ? [] : [{ key: "trend", label: "Uso por semana" }]), { key: "delta", label: "Δ uso", n: true },
+    ...(team ? [] : [{ key: "sd", label: "Variación", n: true }])];
   return c;
 }
 
@@ -240,6 +245,8 @@ function render() {
         case "teams": return `<td class="n">${fmt(r.teams)}</td>`;
         case "usage": return `<td class="n">${pct(r.usage)}<span class="bar"><i style="width:${100 * r.usage / maxUsage}%"></i></span></td>`;
         case "games": return `<td class="n">${fmt(r.games)}</td>`;
+        case "wins": return `<td class="n">${r.wins ? `<b class="trophy">🏆 ${r.wins}</b>` : "–"}</td>`;
+        case "top8": return `<td class="n">${r.top8 || "–"}</td>`;
         case "winrate": return `<td class="n wr ${wrClass(r.winrate)}">${pct(r.winrate)}</td>`;
         case "items": return `<td class="items">${(r.items || []).slice(0, 3).map(i => i[0]).join(", ")}</td>`;
         case "trend": return `<td>${spark(r.weekly)}</td>`;
@@ -257,7 +264,7 @@ function render() {
     const k = c.dataset.k;
     select(k, rows.find(r => r.core.join(" + ") === k));
   });
-  const lab = (state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : SORTS).find(([k, a]) => k === state.sort.key && a === !!state.sort.asc);
+  const lab = (state.scope === "ladder" ? [["usage", false, "Más uso"], ["usage", true, "Menos uso"]] : sortsFor()).find(([k, a]) => k === state.sort.key && a === !!state.sort.asc);
   const srcLab = state.scope !== "ladder" && state.src ? (sources().find(x => x.id === state.src) || {}).label : "";
   $("#sortlbl").textContent = (lab ? lab[2] : "Ordenar") + (srcLab ? ` · ${srcLab}` : "") + (state.q ? ` · "${state.q}"` : "");
   document.querySelectorAll("#bottombar button").forEach(b => b.classList.toggle("on", state.scope === "ladder" ? b.dataset.v === "ladder" : b.dataset.v === state.view));
@@ -285,6 +292,7 @@ function cardHTML(r, maxUsage) {
   return `<div class="mcard ${state.selected === k ? "sel" : ""}" data-k="${k}">${top}<div class="mc-stats">` +
     `<div><b>${pct(r.usage)}</b><span>uso · ${fmt(r.teams)} eq.</span><i class="bar"><i style="width:${100 * r.usage / maxUsage}%"></i></i></div>` +
     `<div><b class="wr ${wrClass(r.winrate)}">${pct(r.winrate)}</b><span>victoria · ${fmt(r.games)} part.</span></div>` +
+    (state.view === "teams6" ? `<div><b>${r.wins ? "🏆 " + r.wins : "–"}</b><span>torneos ganados · ${r.top8 || 0} top 8</span></div>` : "") +
     `<div class="mc-trend">${spark(r.weekly)}<b class="delta ${r.delta > 0 ? "up" : r.delta < 0 ? "down" : ""}">${deltaTxt(r.delta)}</b></div>` +
     `</div></div>`;
 }
@@ -359,7 +367,9 @@ async function select(k, row) {
   const m = shardCache[url][k];
   let html = `<h3>${mons(row.core)}</h3><p class="meta">${fmt(row.teams)} equipos · ${pct(row.usage)} de uso · ${pct(row.winrate)} de victorias en ${fmt(row.w + row.l + row.t)} partidas</p>` + weeklyHTML(row).replace("<div>", '<div class="wkbox">');
   if (isMobile() && state.view === "pokemon") html += `<details class="setsbox"><summary><h4>Objetos, movimientos y habilidades</h4></summary>${setsHTML(row)}</details>`;
-  if (!m) {
+  if (state.view === "teams6") html += resultsHTML(row);
+  if (m && m.fill) html += fillHTML(m);
+  if (!m || !m.vs_pokemon) {
     const few = row.teams < (summary.min_teams_mu || 5);
     $("#detail").innerHTML = html + `<p class="hint">${few
       ? `Este core lo llevan solo ${row.teams} equipo(s). Los matchups se calculan a partir de ${summary.min_teams_mu || 5} equipos, porque con menos no hay partidas suficientes.`
@@ -376,6 +386,22 @@ async function select(k, row) {
     t.querySelectorAll("th").forEach(th => th.onclick = () => sortMu(t, th.dataset.i));
   });
 }
+
+function fillHTML(m) {
+  const line = (label, p) => `<tr><td>${label}</td><td class="n">${pct(p)}</td><td class="barcell"><span class="bar"><i style="width:${p}%"></i></span></td></tr>`;
+  return `<div class="fill"><h4>Quién completa el equipo</h4><p class="meta">En los ${fmt(m.fill_n)} equipos de 6 que llevan este cuarteto, con qué frecuencia aparece cada Pokémon en los 2 huecos libres.</p>` +
+    `<table><tbody>${m.fill.map(([x, p]) => line(mon(x), p)).join("")}</tbody></table>` +
+    `<h4>Parejas que lo completan</h4><table><tbody>${m.fill_pairs.map(([x, p]) => line(icons(x.split(" + ")), p)).join("")}</tbody></table></div>`;
+}
+
+function resultsHTML(row) {
+  const res = row.results || [];
+  let h = `<div class="results"><h4>Resultados en torneos</h4><p class="meta">${row.wins ? `Ha ganado ${row.wins} torneo${row.wins > 1 ? "s" : ""}` : "No ha ganado ningún torneo"} y ha entrado ${row.top8 || 0} ${row.top8 === 1 ? "vez" : "veces"} en el top 8. Aparece en ${fmt(row.events)} torneo${row.events === 1 ? "" : "s"} o jornadas.</p>`;
+  if (res.length) h += `<table><thead><tr><th class="n">Puesto</th><th>Jugador</th><th>Torneo</th></tr></thead><tbody>` +
+    res.map(([p, who, ev, date, url]) => `<tr><td class="n">${p === 1 ? "🏆 1" : p}</td><td>${esc(who)}</td><td><a href="${url}" target="_blank" rel="noopener">${esc(ev)}</a><div class="meta">${date}</div></td></tr>`).join("") + `</tbody></table>`;
+  return h + `</div>`;
+}
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // mismo hash que collector/stats.py (FNV-1a 32 bits sobre UTF-8)
 function shardOf(k, n) {
